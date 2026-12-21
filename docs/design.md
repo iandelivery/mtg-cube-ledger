@@ -41,6 +41,8 @@ on 2026-12-20.
 | StyleX (Meta atomic CSS-in-JS) | Solid-compatible with an official Vite plugin, but earns its keep at multi-engineer scale; a solo one-page repo takes CSS Modules |
 | Formisch (form library) | The page is read-only by decision — zero forms exist anywhere; the CLI input surface is `parseArgs` and stays zero-dependency |
 | TLA-ts (formal model checking) | The pending lifecycle's invariants are pinned by vitest; a research tool shipped 2026-12-19 — at most a standalone design experiment outside this repo |
+| npm (package manager) | Superseded by pnpm — faster installs and the owner's daily driver |
+| Solid 1.x | Solid 2.0 went stable in Nov 2026; fresh builds take the current major — first-class async, draft-first stores, smaller API |
 
 ## Settled decisions
 
@@ -182,7 +184,7 @@ developer is the system's single write path and availability bottleneck.
 
 GitHub Actions, triggered on every push — event-driven only, no schedules:
 
-1. `setup-node` — Node 22 with npm cache
+1. `setup-node` + `pnpm/action-setup` — Node 22 with pnpm store cache
 2. `biome check` — lint + format
 3. `tsc --noEmit` — type check
 4. `vitest run` — serializer determinism, singleton, swap, data-contract tests
@@ -236,7 +238,8 @@ zero-dependency: stdlib `fetch`, `fs/promises`, `node:util.parseArgs`. No build
 step — scripts run directly with `node scripts/…`. Deterministic JSONL comes
 from pre-sorted keys and `JSON.stringify`.
 
-**Site** — SolidJS + Vite + TypeScript (`vite-plugin-solid`). The generator
+**Site** — SolidJS 2.0 + Vite + TypeScript (`@solidjs/vite-plugin`; the HTML
+shell lives in `src/Document.tsx`, replacing `index.html`). The generator
 emits `src/data/cube.json` and `src/data/pending.json`; the app **build-time
 imports** them, so the deployed bundle is atomic — page and data can never
 disagree. Solid signals drive the filter/search state.
@@ -254,8 +257,8 @@ so the JS generator and the TS app cannot drift apart silently.
 --noEmit` in CI — with TypeScript the types *are* the contract, so they get
 enforced (Vite/esbuild strip types without checking).
 
-**Packaging** — one root `package.json` with `"type": "module"`; npm; Node 22
-LTS pinned via `engines`.
+**Packaging** — one root `package.json` with `"type": "module"`; pnpm; Node 22
+pinned via `engines` and `packageManager`.
 
 ## Planned repo layout
 
