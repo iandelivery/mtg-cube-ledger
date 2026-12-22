@@ -1,0 +1,16 @@
+# Shared setup for the CI and Pages workflows: pnpm + Node, locked
+# dependencies, and the ledger data under src/data that the app imports.
+name: Set up the project
+description: Install dependencies and generate the ledger data the build imports.
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    - run: node scripts/generate.mjs
+      shell: bash
