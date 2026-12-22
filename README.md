@@ -55,7 +55,10 @@ Both builds pass `BASE_PATH` so Vite emits URLs under the site's subfolder
 (`/mtg-cube-ledger/`, or the deeper `pr-preview/pr-<n>/` for previews). Locally
 the app is served from `/` as before.
 
-GitHub Pages must use **Settings → Pages → Source: GitHub Actions**.
+One-time repository setup: **Settings → Pages → Source: GitHub Actions**, and
+**Settings → Environments → github-pages → Deployment branches and tags → No
+protection**, because pull-request runs deploy from `refs/pull/<n>/merge`
+rather than from a named branch.
 
 ## The ledger
 
