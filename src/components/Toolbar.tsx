@@ -56,7 +56,7 @@ interface ToolbarProps {
 }
 
 const searchInput =
-	"rounded-lg border border-input bg-background px-2 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2";
+	"h-8 rounded-lg border border-input bg-background px-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2";
 
 /** One toolbar per spec § Toolbar. Group/sort controls vanish in the datagrid view. */
 export function Toolbar(props: ToolbarProps): JSX.Element {
@@ -88,7 +88,7 @@ export function Toolbar(props: ToolbarProps): JSX.Element {
 						props.onSortDir(props.sortDir === "asc" ? "desc" : "asc")
 					}
 					aria-label={`Sort direction: ${props.sortDir === "asc" ? "ascending" : "descending"}`}
-					class="rounded-lg border border-border bg-secondary px-3 py-1.5 text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+					class="flex h-8 w-9 items-center justify-center rounded-lg border border-border bg-secondary text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
 				>
 					<ArrowDirection
 						descending={props.sortDir === "desc"}
@@ -109,7 +109,7 @@ export function Toolbar(props: ToolbarProps): JSX.Element {
 			<button
 				type="button"
 				onClick={props.onOpenIncoming}
-				class="flex items-center gap-1 rounded-lg border border-border bg-secondary px-3 py-1.5 text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+				class="flex h-8 items-center gap-1.5 rounded-lg border border-border bg-secondary px-3 text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
 			>
 				Incoming
 				<span class="rounded-lg bg-primary px-1 text-xs font-medium text-primary-foreground">

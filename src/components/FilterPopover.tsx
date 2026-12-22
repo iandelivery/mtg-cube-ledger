@@ -65,7 +65,7 @@ export function FilterPopover(props: {
 		<Popover gutter={8}>
 			<Popover.Trigger
 				class={cn(
-					"flex items-center gap-1 rounded-lg border border-border bg-secondary px-3 py-1.5 text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 data-[expanded]:bg-accent",
+					"flex h-8 items-center gap-1 rounded-lg border border-border bg-secondary px-3 text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 data-[expanded]:bg-accent",
 					props.triggerClass,
 				)}
 				aria-label="Filters"
@@ -78,7 +78,7 @@ export function FilterPopover(props: {
 				</Show>
 			</Popover.Trigger>
 			<Popover.Portal>
-				<Popover.Content class="z-40 w-64 max-h-[70vh] overflow-y-auto rounded-lg border border-border bg-popover p-3 text-popover-foreground focus-visible:outline-2 focus-visible:outline-offset-2">
+				<Popover.Content class="anim-pop z-40 w-64 max-h-[70vh] overflow-y-auto rounded-lg border border-border bg-popover p-3 text-popover-foreground focus-visible:outline-2 focus-visible:outline-offset-2">
 					<div class="mb-2 flex items-center justify-between">
 						<span class="font-bold tracking-tight">Filters</span>
 						<Show when={activeCount() > 0}>

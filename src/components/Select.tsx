@@ -1,5 +1,4 @@
 import { Select as KSelect } from "@kobalte/core/select";
-import type { JSX } from "@solidjs/web";
 import { cn } from "../lib/utils";
 import { ChevronDown } from "./Icons";
 
@@ -44,7 +43,7 @@ export function Select(props: SelectProps) {
 			<KSelect.Trigger
 				aria-label={props.ariaLabel}
 				class={cn(
-					"flex items-center gap-1 rounded-lg border border-border bg-secondary px-3 py-1.5 text-sm text-foreground",
+					"flex h-8 items-center gap-1 rounded-lg border border-border bg-secondary px-3 text-sm text-foreground",
 					"transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2",
 					"data-[expanded]:bg-accent",
 				)}
@@ -61,8 +60,4 @@ export function Select(props: SelectProps) {
 			</KSelect.Portal>
 		</KSelect>
 	);
-}
-
-export function toolbarLabel(text: string): JSX.Element {
-	return <span class="sr-only">{text}</span>;
 }
