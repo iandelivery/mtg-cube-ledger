@@ -82,7 +82,9 @@ jobs:
   deploy:
     name: Deploy gh-pages to GitHub Pages
     needs: [preview, production]
-    if: needs.preview.result == 'success' || needs.production.result == 'success'
+    # Exactly one of the two build jobs runs per event; without !cancelled()
+    # GitHub skips this job whenever the other one is skipped.
+    if: ${{ !cancelled() && (needs.preview.result == 'success' || needs.production.result == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
