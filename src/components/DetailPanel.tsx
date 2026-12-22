@@ -1,6 +1,8 @@
 import { Dialog } from "@kobalte/core/dialog";
-import { Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
+import Skeleton, { SkeletonTheme } from "solid-loading-skeleton";
 import { displayImage } from "../lib/cube";
+import { cn } from "../lib/utils";
 import type { CardLine, SetInfo } from "../types";
 import { StatusBadge, UncertainBadge } from "./Badge";
 import { CloseX } from "./Icons";
@@ -8,6 +10,40 @@ import { ManaPips } from "./ManaPips";
 
 const row = "flex items-baseline justify-between gap-2 text-sm";
 const rowLabel = "text-muted-foreground";
+
+/** Card art at the printing's 488x680 ratio: skeleton behind, reveal on load. */
+function CardArt(props: { card: CardLine }) {
+	const [loaded, setLoaded] = createSignal(false);
+	const markLoaded = () => setLoaded(true);
+	// The drawer renders outside any SkeletonTheme, so mount one here.
+	return (
+		<SkeletonTheme>
+			<div class="relative aspect-[488/680] w-full overflow-hidden rounded-lg">
+				<Show when={!loaded()}>
+					<Skeleton
+						inline
+						containerClassName="absolute inset-0 block"
+						className="h-full w-full"
+						borderRadius="0"
+					/>
+				</Show>
+				<img
+					src={displayImage(props.card, "normal")}
+					alt={props.card.name}
+					onLoad={markLoaded}
+					onError={markLoaded}
+					ref={(el) => {
+						if (el.complete && el.naturalWidth > 0) markLoaded();
+					}}
+					class={cn(
+						"absolute inset-0 block h-full w-full transition-opacity",
+						loaded() ? "opacity-100" : "opacity-0",
+					)}
+				/>
+			</div>
+		</SkeletonTheme>
+	);
+}
 
 function SetIcon(props: { set: string; sets: Record<string, SetInfo> }) {
 	return (
@@ -29,12 +65,7 @@ export function DetailContent(props: {
 	return (
 		<div class="flex flex-col gap-2">
 			<div class="relative">
-				<img
-					src={displayImage(c(), "normal")}
-					alt={c().name}
-					loading="lazy"
-					class="w-full rounded-lg"
-				/>
+				<CardArt card={c()} />
 				<Show when={c().foil}>
 					<div class="foil-overlay rounded-lg" aria-hidden="true" />
 				</Show>
