@@ -68,13 +68,18 @@ export function Toolbar(props: ToolbarProps): JSX.Element {
 	const inTable = () => props.view === "table";
 	return (
 		<div class="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-border bg-background px-3 py-2">
-			<div class="flex min-w-[21rem] flex-1 gap-1.5">
+			<div
+				class={cn(
+					"flex gap-1.5",
+					inTable() ? undefined : "min-w-[21rem] flex-1",
+				)}
+			>
 				<Select
 					options={VIEW_OPTIONS}
 					value={props.view}
 					onChange={(v) => props.onView(v as ViewMode)}
 					ariaLabel="View mode"
-					class="min-w-0 flex-1"
+					class="w-20 flex-none"
 				/>
 				<Show when={!inTable()}>
 					<Select

@@ -21,11 +21,11 @@ function FilterCheckbox(props: {
 		<Checkbox
 			checked={props.checked}
 			onChange={props.onChange}
-			class="flex items-center gap-2 rounded-lg py-0.5 focus-within:outline-2 focus-within:outline-offset-2"
+			class="flex items-center gap-2 rounded-lg py-0.5"
 		>
 			<Checkbox.Input />
 			<Checkbox.Control class={controlClass}>
-				<Checkbox.Indicator>
+				<Checkbox.Indicator class="flex h-full w-full items-center justify-center">
 					<span class="block size-2 rounded-full bg-primary" />
 				</Checkbox.Indicator>
 			</Checkbox.Control>

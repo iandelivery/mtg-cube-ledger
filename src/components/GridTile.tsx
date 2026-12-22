@@ -89,7 +89,9 @@ export function SectionHeader(props: {
 			>
 				<ChevronDown class="inline-block size-4 -rotate-90 text-muted-foreground transition-transform group-data-[expanded]:rotate-0" />
 				<span>{props.label}</span>
-				<span class="font-normal text-muted-foreground">{props.count}</span>
+				<span class="text-sm font-normal text-muted-foreground">
+					{props.count}
+				</span>
 			</Collapsible.Trigger>
 			<Collapsible.Content>{props.children}</Collapsible.Content>
 		</Collapsible>
