@@ -87,7 +87,7 @@ export default function App() {
 			<main class="flex min-h-0 flex-1 flex-col gap-4 px-4 py-4">
 				<header class="flex items-baseline gap-2">
 					<h1 class="text-4xl font-bold tracking-tight">{title}</h1>
-					<span class="text-muted-foreground">{cards.length}</span>
+					<span class="text-sm text-muted-foreground">{cards.length}</span>
 				</header>
 				<Show
 					when={view() !== "table"}
