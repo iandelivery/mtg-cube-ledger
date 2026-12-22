@@ -22,10 +22,10 @@ export function IncomingDrawer(props: {
 				}}
 			>
 				<Dialog.Portal>
-					<Dialog.Overlay class="fixed inset-0 z-40 bg-black/60" />
+					<Dialog.Overlay class="anim-fade fixed inset-0 z-40 bg-black/60" />
 					<Dialog.Content
 						aria-label="Incoming cards"
-						class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-border bg-popover p-4 text-popover-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
+						class="anim-drawer-left fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-border bg-popover p-4 text-popover-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
 					>
 						<div class="mb-2 flex items-center justify-between">
 							<Dialog.Title class="text-sm font-bold tracking-tight">
@@ -45,11 +45,13 @@ export function IncomingDrawer(props: {
 							<For each={props.cards}>
 								{(c) => (
 									<li class="flex items-baseline gap-2 text-sm">
-										<span class="font-medium">{c.name}</span>
-										<span class="text-muted-foreground">{c.owner ?? ""}</span>
+										<span class="min-w-0 flex-1 font-medium">{c.name}</span>
+										<span class="shrink-0 text-muted-foreground">
+											{c.owner ?? ""}
+										</span>
 										<Show when={c.uncertain}>
 											<span
-												class="rounded-lg bg-primary px-1 text-xs font-medium text-primary-foreground"
+												class="shrink-0 rounded-lg bg-primary px-1 text-xs font-medium text-primary-foreground"
 												title="uncertain — identity unverified"
 											>
 												?
