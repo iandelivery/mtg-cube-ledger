@@ -15,7 +15,7 @@ import { ChevronDown } from "./Icons";
 
 const tileTrigger =
 	"group relative block w-full overflow-hidden rounded-lg border border-border cursor-pointer text-left transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2";
-const badgeStrip = "absolute inset-x-0 bottom-0 flex flex-wrap gap-0.5 p-1";
+const badgeStrip = "absolute inset-x-0 bottom-0 flex flex-wrap gap-1 p-1.5";
 const cardRatio = "aspect-[488/680]";
 
 export function GridTile(props: {
