@@ -11,6 +11,14 @@ import type {
 	ViewMode,
 } from "../types";
 import { FilterPopover } from "./FilterPopover";
+import {
+	ArrowDownWideNarrow,
+	ArrowUpDown,
+	ArrowUpWideNarrow,
+	Folder,
+	Inbox,
+	LayoutGrid,
+} from "./Icons";
 import { Select, type SelectOption } from "./Select";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -60,7 +68,7 @@ interface ToolbarProps {
 }
 
 const searchInput =
-	"h-8 rounded-lg border border-input bg-background px-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2";
+	"h-8 rounded-lg border border-input/60 bg-background px-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2";
 
 /** One toolbar per spec § Toolbar. Group/sort controls vanish in the datagrid view. */
 export function Toolbar(props: ToolbarProps): JSX.Element {
@@ -72,7 +80,7 @@ export function Toolbar(props: ToolbarProps): JSX.Element {
 				value={props.view}
 				onChange={(v) => props.onView(v as ViewMode)}
 				ariaLabel="View mode"
-				label="View"
+				icon={<LayoutGrid class="size-4 text-muted-foreground" />}
 			/>
 			<Show when={!inTable()}>
 				<Select
@@ -80,20 +88,27 @@ export function Toolbar(props: ToolbarProps): JSX.Element {
 					value={props.groupBy}
 					onChange={(g) => props.onGroupBy(g as GroupBy)}
 					ariaLabel="Group by"
-					label="Group"
+					icon={<Folder class="size-4 text-muted-foreground" />}
 				/>
 				<Select
 					options={SORT_OPTIONS}
 					value={props.sortBy}
 					onChange={(s) => props.onSortBy(s as SortKey)}
 					ariaLabel="Sort by"
-					label="Sort"
+					icon={<ArrowUpDown class="size-4 text-muted-foreground" />}
 				/>
 				<Select
 					options={DIR_OPTIONS}
 					value={props.sortDir}
 					onChange={(d) => props.onSortDir(d as SortDir)}
 					ariaLabel="Sort direction"
+					icon={
+						props.sortDir === "asc" ? (
+							<ArrowUpWideNarrow class="size-4 text-muted-foreground" />
+						) : (
+							<ArrowDownWideNarrow class="size-4 text-muted-foreground" />
+						)
+					}
 				/>
 			</Show>
 			<TextField class={cn("min-w-40 flex-1")}>
@@ -109,8 +124,9 @@ export function Toolbar(props: ToolbarProps): JSX.Element {
 			<button
 				type="button"
 				onClick={props.onOpenIncoming}
-				class="flex h-8 items-center gap-1.5 rounded-lg border border-border bg-secondary px-3 text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+				class="flex h-8 items-center gap-1.5 rounded-lg border border-transparent bg-transparent hover:bg-accent px-3 text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
 			>
+				<Inbox class="size-4" />
 				Incoming
 				<span class="rounded-lg bg-primary px-1 text-xs font-medium text-primary-foreground">
 					{props.incomingCount}

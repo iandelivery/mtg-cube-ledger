@@ -1,4 +1,5 @@
 import { Select as KSelect } from "@kobalte/core/select";
+import type { JSX } from "@solidjs/web";
 import { Show } from "solid-js";
 import { cn } from "../lib/utils";
 import { ChevronDown } from "./Icons";
@@ -13,7 +14,7 @@ interface SelectProps {
 	value: string;
 	onChange: (value: string) => void;
 	ariaLabel: string;
-	label?: string;
+	icon?: JSX.Element;
 	class?: string;
 }
 
@@ -45,13 +46,13 @@ export function Select(props: SelectProps) {
 			<KSelect.Trigger
 				aria-label={props.ariaLabel}
 				class={cn(
-					"flex h-8 items-center gap-1 rounded-lg border border-border bg-secondary px-3 text-sm text-foreground",
+					"flex h-8 min-w-28 items-center gap-1 rounded-lg border border-border/60 bg-secondary px-3 text-sm text-foreground",
 					"transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2",
 					"data-[expanded]:bg-accent",
 				)}
 			>
-				<Show when={props.label}>
-					<span class="text-muted-foreground">{props.label}</span>
+				<Show when={props.icon}>
+					<span class="text-muted-foreground">{props.icon}</span>
 				</Show>
 				<KSelect.Value aria-label={props.ariaLabel}>
 					{selected()?.label ?? ""}
