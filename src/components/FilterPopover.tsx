@@ -5,6 +5,7 @@ import { For, Show } from "solid-js";
 import { COLOR_SECTIONS } from "../lib/cube";
 import { cn } from "../lib/utils";
 import type { CardLine, ColorCategory, Filters } from "../types";
+import { Funnel } from "./Icons";
 
 const controlClass = "size-4 rounded-lg bg-muted data-[checked]:bg-primary";
 const labelClass = "text-sm";
@@ -63,11 +64,12 @@ export function FilterPopover(props: {
 		<Popover gutter={8}>
 			<Popover.Trigger
 				class={cn(
-					"flex h-8 items-center gap-1 rounded-lg border border-border bg-secondary px-3 text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 data-[expanded]:bg-accent",
+					"flex h-8 items-center gap-1 rounded-lg border border-transparent bg-transparent hover:bg-accent px-3 text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 data-[expanded]:bg-accent",
 					props.triggerClass,
 				)}
 				aria-label="Filters"
 			>
+				<Funnel class="size-4" />
 				Filters
 				<Show when={activeCount() > 0}>
 					<span class="rounded-lg bg-primary px-1 text-xs font-medium text-primary-foreground">
