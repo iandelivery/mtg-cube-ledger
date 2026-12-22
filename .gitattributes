@@ -1,0 +1,31 @@
+# Line endings for cross-platform development.
+#
+# All text files are stored and checked out with LF, on every OS. This
+# matches the Biome formatter default (lf), so Windows checkouts stop
+# reporting phantom modifications after every format run, and Linux/macOS
+# co-owners get byte-identical checkouts.
+* text=auto eol=lf
+
+# Windows shell scripts genuinely require CRLF (cmd.exe misparses some
+# LF-only batches).
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets — never normalize, diff, or merge as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+*.zip binary
+*.gz binary
+*.mp3 binary
+*.mp4 binary
