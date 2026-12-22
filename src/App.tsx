@@ -91,17 +91,27 @@ export default function App() {
 				onOpenIncoming={() => setIncomingOpen(true)}
 			/>
 			<main class="flex min-h-0 flex-1 flex-col gap-4 px-4 py-4">
-				<header class="flex items-baseline gap-2">
-					<h1 class="text-4xl font-bold tracking-tight">{title}</h1>
-					<span class="text-sm text-muted-foreground">{cards.length}</span>
-				</header>
 				<Show
 					when={view() !== "table"}
 					fallback={
-						<DataGrid cards={filtered()} sets={sets} onSelect={setSelected} />
+						<>
+							<header class="mb-4 flex items-baseline gap-2">
+								<h1 class="text-4xl font-bold tracking-tight">{title}</h1>
+								<span class="text-sm font-normal text-muted-foreground">
+									{cards.length} {cards.length === 1 ? "card" : "cards"}
+								</span>
+							</header>
+							<DataGrid cards={filtered()} sets={sets} onSelect={setSelected} />
+						</>
 					}
 				>
 					<div class="min-h-0 flex-1 overflow-y-auto">
+						<header class="mb-4 flex items-baseline gap-2">
+							<h1 class="text-4xl font-bold tracking-tight">{title}</h1>
+							<span class="text-sm font-normal text-muted-foreground">
+								{cards.length} {cards.length === 1 ? "card" : "cards"}
+							</span>
+						</header>
 						<For each={sections()}>
 							{(s) => (
 								<section aria-label={s.label}>
