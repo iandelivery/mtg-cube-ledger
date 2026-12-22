@@ -33,6 +33,30 @@ pnpm preview    # preview the build
 | `pnpm lint`       | Lint with Biome                |
 | `pnpm format`     | Auto-format with Biome         |
 
+## Deployment
+
+Everything runs on GitHub Actions and is hosted on GitHub Pages.
+
+- `CI` runs `lint`, `typecheck`, `test` and `build` on every pull request and
+  every push to `main`.
+- `Pages` publishes the `gh-pages` branch, which holds the entire live site:
+
+  ```
+  gh-pages/                      production site, rebuilt on every push to main
+  gh-pages/pr-preview/pr-<n>/    one preview per pull request
+  ```
+
+  Each pull request gets a sticky comment linking to
+  `https://iandelivery.github.io/mtg-cube-ledger/pr-preview/pr-<n>/`; the folder
+  is deleted when the PR is closed or merged. Previews are limited to branches
+  in this repository — fork pull requests get no write token.
+
+Both builds pass `BASE_PATH` so Vite emits URLs under the site's subfolder
+(`/mtg-cube-ledger/`, or the deeper `pr-preview/pr-<n>/` for previews). Locally
+the app is served from `/` as before.
+
+GitHub Pages must use **Settings → Pages → Source: GitHub Actions**.
+
 ## The ledger
 
 Card data is plain JSONL in `ledger/` — tracked in git, reviewable in PRs, no
