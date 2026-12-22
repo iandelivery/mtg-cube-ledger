@@ -8,7 +8,6 @@ import {
 	createTable,
 	filterFn_equals,
 	filterFn_includesString,
-	filterFn_inNumberRange,
 	type Row,
 	rowSortingFeature,
 	tableFeatures,
@@ -31,7 +30,7 @@ const datagridFeatures = tableFeatures({
 	rowSortingFeature,
 	filteredRowModel: createFilteredRowModel(),
 	sortedRowModel: createSortedRowModel(),
-	columnMeta: {} as { label: string; kind: "text" | "enum" | "range" },
+	columnMeta: {} as { label: string; kind?: "text" | "enum" },
 });
 
 type Features = typeof datagridFeatures;
@@ -143,18 +142,16 @@ const buildColumns = (props: {
 		{
 			id: "collector_number",
 			header: "#",
-			meta: { label: "#", kind: "text" },
+			meta: { label: "#" },
 			accessorFn: (c) => c.collector_number,
 			sortFn: makeSort((c) => c.collector_number),
-			filterFn: filterFn_includesString,
 		},
 		{
 			id: "mana_value",
 			header: "MV",
-			meta: { label: "MV", kind: "range" },
+			meta: { label: "MV" },
 			accessorFn: (c) => c.mana_value,
 			sortFn: makeSort((c) => c.mana_value, true),
-			filterFn: filterFn_inNumberRange,
 		},
 		{
 			id: "rarity",
@@ -278,7 +275,7 @@ export function DataGrid(props: {
 	const metaOf = (column: DColumn) =>
 		column.columnDef.meta ?? { label: column.id, kind: "text" as const };
 
-	const filterControl = (column: DColumn): JSX.Element => {
+	const filterControl = (column: DColumn): JSX.Element | undefined => {
 		const { kind, label } = metaOf(column);
 		if (kind === "text") {
 			return (
@@ -313,45 +310,6 @@ export function DataGrid(props: {
 				</select>
 			);
 		}
-		const range = () =>
-			(column.getFilterValue() as [number | undefined, number | undefined]) ??
-			[];
-		const rangeText = (v: number | undefined) => (v ?? "") as string;
-		const setRangePart = (part: 0 | 1, raw: string) => {
-			const num = raw === "" ? undefined : Number(raw);
-			column.setFilterValue((old: unknown) => {
-				const prev = (old ?? []) as [number | undefined, number | undefined];
-				const next: [number | undefined, number | undefined] = [
-					prev[0],
-					prev[1],
-				];
-				next[part] = num;
-				return next[0] === undefined && next[1] === undefined
-					? undefined
-					: next;
-			});
-		};
-		return (
-			<span class="flex items-center gap-0.5">
-				<input
-					type="number"
-					placeholder="min"
-					aria-label="Minimum mana value"
-					value={rangeText(range()[0])}
-					onInput={(e) => setRangePart(0, e.currentTarget.value)}
-					class="w-full min-w-0 rounded-lg border border-input bg-background px-1 py-0.5 text-xs text-primary placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1"
-				/>
-				<span class="text-muted-foreground">–</span>
-				<input
-					type="number"
-					placeholder="max"
-					aria-label="Maximum mana value"
-					value={rangeText(range()[1])}
-					onInput={(e) => setRangePart(1, e.currentTarget.value)}
-					class="w-full min-w-0 rounded-lg border border-input bg-background px-1 py-0.5 text-xs text-primary placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1"
-				/>
-			</span>
-		);
 	};
 
 	const cellContent = (column: DColumn, card: CardLine): JSX.Element => {
@@ -360,7 +318,7 @@ export function DataGrid(props: {
 			<Show when={key === "name"} fallback={cellText(card, key, props.sets)}>
 				<button
 					type="button"
-					class={cn(detailTrigger, "block max-w-56 truncate")}
+					class={cn(detailTrigger, "block w-full truncate")}
 					aria-label={`Details: ${card.name}`}
 					onClick={() => props.onSelect(card)}
 				>
@@ -428,7 +386,9 @@ export function DataGrid(props: {
 													/>
 												</Show>
 											</button>
-											{filterControl(column)}
+											<Show when={column.getCanFilter()}>
+												{filterControl(column)}
+											</Show>
 										</th>
 									)}
 								</For>
