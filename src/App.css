@@ -1,60 +1,29 @@
-body {
-  margin: 0;
-  font-family:
-    system-ui,
-    -apple-system,
-    sans-serif;
-}
+@import 'tailwindcss';
 
-.header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
-  text-align: center;
-}
-
-.logo {
-  animation: logo-spin infinite 20s linear;
-  height: 40vmin;
-  pointer-events: none;
-}
-
-.increment {
-  font-size: 1rem;
-  padding: 0.5rem 1.5rem;
-  cursor: pointer;
-}
-
-.link {
-  margin-top: 1rem;
-  color: #93c5fd;
-  font-weight: 600;
-  text-decoration-color: #38bdf8;
-  text-decoration-thickness: 0.1em;
-  text-underline-offset: 0.2em;
-  transition: color 150ms ease;
-}
-
-.link:hover {
-  color: #dbeafe;
-}
-
-.link:focus-visible {
-  outline: 3px solid #38bdf8;
-  outline-offset: 4px;
-  border-radius: 0.2rem;
-}
-
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+/*
+ * Semantic theme tokens, named to match the shadcn/solid-ui convention so
+ * copy-pasted components resolve their utilities (bg-background,
+ * text-muted-foreground, ring-ring, ...) without edits. Components reference
+ * roles, never raw palette values; retheming is a one-file edit.
+ */
+@theme {
+  --color-background: #14120f;
+  --color-foreground: #f5f4f0;
+  --color-card: #201d18;
+  --color-card-foreground: #f5f4f0;
+  --color-popover: #201d18;
+  --color-popover-foreground: #f5f4f0;
+  --color-primary: #d9a441;
+  --color-primary-foreground: #14120f;
+  --color-secondary: #2e2a23;
+  --color-secondary-foreground: #f5f4f0;
+  --color-muted: #2e2a23;
+  --color-muted-foreground: #a8a29e;
+  --color-accent: #3a352d;
+  --color-accent-foreground: #f5f4f0;
+  --color-destructive: #b3492f;
+  --color-destructive-foreground: #f5f4f0;
+  --color-border: #3a352d;
+  --color-input: #3a352d;
+  --color-ring: #d9a441;
 }
