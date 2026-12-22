@@ -1,0 +1,51 @@
+# MTG Cube Ledger
+
+A Git-based ledger for a co-owner vintage Magic: The Gathering cube. Every purchase, verification, and proxy→authentic upgrade lives on the permanent record, rendered as a Scryfall-powered public cube page.
+
+## Stack
+
+- [SolidJS](https://www.solidjs.com/) + TypeScript
+- [Vite](https://vite.dev/) + Tailwind CSS 4
+- [TanStack Table/Virtual](https://tanstack.com/) + [Kobalte](https://kobalte.dev/)
+- [Biome](https://biomejs.dev/) for lint/format, [Vitest](https://vitest.dev/) for tests
+
+## Getting started
+
+Requires Node >= 22 and pnpm.
+
+```sh
+pnpm install
+pnpm dev        # dev server
+pnpm build      # production build
+pnpm preview    # preview the build
+```
+
+## Scripts
+
+| Command           | Description                    |
+| ----------------- | ------------------------------ |
+| `pnpm dev`        | Start the dev server           |
+| `pnpm build`      | Build for production           |
+| `pnpm preview`    | Preview the production build   |
+| `pnpm test`       | Run tests once                 |
+| `pnpm test:watch` | Run tests in watch mode        |
+| `pnpm typecheck`  | Type-check with `tsc --noEmit` |
+| `pnpm lint`       | Lint with Biome                |
+| `pnpm format`     | Auto-format with Biome         |
+
+## The ledger
+
+Card data is plain JSONL in `ledger/` — tracked in git, reviewable in PRs, no
+database:
+
+- `ledger/cube.jsonl` — the cube as it stands; one line per printing (see `CardLine` in `src/types.ts`)
+- `ledger/pending.jsonl` — incoming cards not yet added
+- `ledger/sets.json` — set metadata cache (names, icons, release dates)
+
+`node scripts/generate.mjs` turns them into the gitignored `src/data/*.json`
+the app imports. Card images come from the Scryfall CDN by `scryfall_id`; a
+line's `image` field overrides with a repo-local path.
+
+## License
+
+MIT
