@@ -1,4 +1,5 @@
 import { Select as KSelect } from "@kobalte/core/select";
+import { Show } from "solid-js";
 import { cn } from "../lib/utils";
 import { ChevronDown } from "./Icons";
 
@@ -12,6 +13,7 @@ interface SelectProps {
 	value: string;
 	onChange: (value: string) => void;
 	ariaLabel: string;
+	label?: string;
 	class?: string;
 }
 
@@ -48,6 +50,9 @@ export function Select(props: SelectProps) {
 					"data-[expanded]:bg-accent",
 				)}
 			>
+				<Show when={props.label}>
+					<span class="text-muted-foreground">{props.label}</span>
+				</Show>
 				<KSelect.Value aria-label={props.ariaLabel}>
 					{selected()?.label ?? ""}
 				</KSelect.Value>

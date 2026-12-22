@@ -11,7 +11,6 @@ import type {
 	ViewMode,
 } from "../types";
 import { FilterPopover } from "./FilterPopover";
-import { ArrowDirection } from "./Icons";
 import { Select, type SelectOption } from "./Select";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -35,6 +34,11 @@ const SORT_OPTIONS: SelectOption[] = [
 	{ value: "rarity", label: "Rarity" },
 	{ value: "set", label: "Set" },
 	{ value: "color", label: "Color" },
+];
+
+const DIR_OPTIONS: SelectOption[] = [
+	{ value: "asc", label: "Asc" },
+	{ value: "desc", label: "Desc" },
 ];
 
 interface ToolbarProps {
@@ -68,6 +72,7 @@ export function Toolbar(props: ToolbarProps): JSX.Element {
 				value={props.view}
 				onChange={(v) => props.onView(v as ViewMode)}
 				ariaLabel="View mode"
+				label="View"
 			/>
 			<Show when={!inTable()}>
 				<Select
@@ -75,26 +80,21 @@ export function Toolbar(props: ToolbarProps): JSX.Element {
 					value={props.groupBy}
 					onChange={(g) => props.onGroupBy(g as GroupBy)}
 					ariaLabel="Group by"
+					label="Group"
 				/>
 				<Select
 					options={SORT_OPTIONS}
 					value={props.sortBy}
 					onChange={(s) => props.onSortBy(s as SortKey)}
 					ariaLabel="Sort by"
+					label="Sort"
 				/>
-				<button
-					type="button"
-					onClick={() =>
-						props.onSortDir(props.sortDir === "asc" ? "desc" : "asc")
-					}
-					aria-label={`Sort direction: ${props.sortDir === "asc" ? "ascending" : "descending"}`}
-					class="flex h-8 w-9 items-center justify-center rounded-lg border border-border bg-secondary text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
-				>
-					<ArrowDirection
-						descending={props.sortDir === "desc"}
-						class="size-4"
-					/>
-				</button>
+				<Select
+					options={DIR_OPTIONS}
+					value={props.sortDir}
+					onChange={(d) => props.onSortDir(d as SortDir)}
+					ariaLabel="Sort direction"
+				/>
 			</Show>
 			<TextField class={cn("min-w-40 flex-1")}>
 				<TextField.Input
