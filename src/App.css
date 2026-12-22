@@ -113,48 +113,54 @@
  * .solid-loading-skeleton rules live here. Colors default to theme tokens so
  * both themes get a visible shimmer; per-component --base-color /
  * --highlight-color props still override.
+ *
+ * The rules sit in the base layer so sizing utilities (h-full, w-full) passed
+ * through `className` win the cascade — unlayered CSS would beat them and
+ * collapse every skeleton to this rule's 1.2em height.
  */
-.solid-loading-skeleton {
-	--animation-duration: 1.5s;
-	/* the lib defaults direction to "base", an invalid animation-direction
-	   keyword, which kills the whole animation shorthand — force valid CSS */
-	--animation-direction: normal !important;
-	--pseudo-element-display: block;
-	--base-color: var(--color-secondary);
-	--highlight-color: var(--color-accent);
-	background-color: var(--base-color);
-	width: 100%;
-	height: 1.2em;
-	display: flex;
-	position: relative;
-	overflow: hidden;
-	z-index: 1;
-}
-.solid-loading-skeleton::after {
-	content: " ";
-	display: var(--pseudo-element-display);
-	position: absolute;
-	inset: 0;
-	transform: translateX(-100%);
-	z-index: -2;
-	background: linear-gradient(
-		90deg,
-		transparent,
-		var(--highlight-color),
-		transparent
-	);
-	animation: loading-skeleton var(--animation-duration)
-		var(--animation-direction) infinite;
-}
-@keyframes loading-skeleton {
-	to {
-		transform: translateX(100%);
+@layer base {
+	.solid-loading-skeleton {
+		--animation-duration: 1.5s;
+		/* the lib defaults direction to "base", an invalid animation-direction
+		   keyword, which kills the whole animation shorthand — force valid CSS */
+		--animation-direction: normal !important;
+		--pseudo-element-display: block;
+		--base-color: var(--color-secondary);
+		--highlight-color: var(--color-accent);
+		background-color: var(--base-color);
+		width: 100%;
+		height: 1.2em;
+		display: flex;
+		position: relative;
+		overflow: hidden;
+		z-index: 1;
 	}
-}
-@media (prefers-reduced-motion: reduce) {
 	.solid-loading-skeleton::after {
-		animation: none;
-		transform: none;
+		content: " ";
+		display: var(--pseudo-element-display);
+		position: absolute;
+		inset: 0;
+		transform: translateX(-100%);
+		z-index: -2;
+		background: linear-gradient(
+			90deg,
+			transparent,
+			var(--highlight-color),
+			transparent
+		);
+		animation: loading-skeleton var(--animation-duration)
+			var(--animation-direction) infinite;
+	}
+	@keyframes loading-skeleton {
+		to {
+			transform: translateX(100%);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.solid-loading-skeleton::after {
+			animation: none;
+			transform: none;
+		}
 	}
 }
 
