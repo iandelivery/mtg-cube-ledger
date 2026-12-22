@@ -4,7 +4,7 @@ import { cn } from "../lib/utils";
 import type { CardLine } from "../types";
 
 const chip =
-	"inline-flex items-center rounded-lg px-1 py-px text-[0.625rem] leading-tight font-medium";
+	"inline-flex items-center gap-0.5 rounded-md border border-border px-1.5 py-0.5 text-[0.6875rem] leading-none font-medium";
 
 /**
  * Per-card badges, exactly the settled set: PROXY/AUTHENTIC (styled by
@@ -19,10 +19,7 @@ export function StatusBadge(props: { card: CardLine }) {
 			fallback={
 				<KBadge
 					as="span"
-					class={cn(
-						chip,
-						"border border-border bg-background text-muted-foreground",
-					)}
+					class={cn(chip, "bg-background text-muted-foreground")}
 				>
 					AUTHENTIC
 				</KBadge>
@@ -33,8 +30,8 @@ export function StatusBadge(props: { card: CardLine }) {
 				class={cn(
 					chip,
 					props.card.proxy_style === "custom"
-						? "bg-primary text-primary-foreground"
-						: "border border-primary bg-background text-primary",
+						? "border-transparent bg-primary text-primary-foreground"
+						: "border-primary bg-background text-primary",
 				)}
 			>
 				PROXY{props.card.proxy_style === "custom" ? " · CUSTOM" : ""}
@@ -67,7 +64,7 @@ export function UncertainBadge() {
 	return (
 		<KBadge
 			as="span"
-			class={cn(chip, "bg-primary text-primary-foreground")}
+			class={cn(chip, "border-transparent bg-primary text-primary-foreground")}
 			title="uncertain — identity unverified"
 		>
 			?
