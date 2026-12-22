@@ -1,0 +1,105 @@
+# Publishes the site to GitHub Pages. The gh-pages branch is the single source
+# of truth for what is live:
+#
+#   gh-pages/                      production site, rebuilt on every push to main
+#   gh-pages/pr-preview/pr-<n>/    one preview per pull request
+#
+# Each job pushes its change to gh-pages and the deploy job then publishes the
+# whole branch, so production and previews never overwrite each other.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+# gh-pages has a single writer: runs queue instead of racing each other. An
+# in-progress run always finishes; a queued one is replaced if a newer run
+# arrives before it starts (re-run it in that case).
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # Project site served at https://iandelivery.github.io/mtg-cube-ledger/
+  SITE_ORIGIN: iandelivery.github.io
+  SITE_PATH: /mtg-cube-ledger
+
+jobs:
+  preview:
+    name: Build and publish the PR preview
+    # Fork pull requests get a read-only token, so they cannot push a preview.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        if: github.event.action != 'closed'
+      - run: pnpm build
+        if: github.event.action != 'closed'
+        env:
+          BASE_PATH: ${{ env.SITE_PATH }}/pr-preview/pr-${{ github.event.pull_request.number }}/
+      # Copies dist/client to pr-preview/pr-<n>/ on gh-pages, or deletes that
+      # folder when the PR closes; leaves a sticky comment with the link.
+      - uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: dist/client
+          pages-base-url: ${{ env.SITE_ORIGIN }}${{ env.SITE_PATH }}
+          qr-code: "false"
+
+  production:
+    name: Build and publish the production site
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+        env:
+          BASE_PATH: ${{ env.SITE_PATH }}/
+      - name: Replace the site root on gh-pages, keeping pr-preview/
+        run: |
+          git fetch origin gh-pages --depth=1 || true
+          if git show-ref --verify --quiet refs/remotes/origin/gh-pages; then
+            git worktree add -B gh-pages ../gh-pages origin/gh-pages
+          else
+            git worktree add --orphan -b gh-pages ../gh-pages
+          fi
+          find ../gh-pages -mindepth 1 -maxdepth 1 ! -name .git ! -name pr-preview -exec rm -rf {} +
+          cp -R dist/client/. ../gh-pages/
+          git -C ../gh-pages add -A
+          git -C ../gh-pages -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Deploy $GITHUB_SHA to the site root" || echo "Nothing to commit"
+          git -C ../gh-pages push origin gh-pages
+
+  deploy:
+    name: Deploy gh-pages to GitHub Pages
+    needs: [preview, production]
+    # Exactly one of the two build jobs runs per event; without !cancelled()
+    # GitHub skips this job whenever the other one is skipped.
+    if: ${{ !cancelled() && (needs.preview.result == 'success' || needs.production.result == 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v5

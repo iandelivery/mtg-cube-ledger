@@ -41,6 +41,10 @@ const solidOneCompat = (): Plugin => ({
 });
 
 export default defineConfig({
+	// GitHub Pages serves the site from a subfolder: the production site at
+	// /mtg-cube-ledger/ and PR previews at /mtg-cube-ledger/pr-preview/pr-<n>/.
+	// CI passes BASE_PATH; locally the app is served from the root.
+	base: process.env.BASE_PATH ?? "/",
 	plugins: [
 		solidOneCompat(),
 		solid({ start: true, diagnostics: true }),
