@@ -64,7 +64,7 @@ export function FilterPopover(props: {
 		<Popover gutter={8}>
 			<Popover.Trigger
 				class={cn(
-					"flex h-8 items-center gap-1 rounded-lg border border-transparent bg-transparent hover:bg-accent px-3 text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 data-[expanded]:bg-accent",
+					"flex h-8 items-center gap-1 rounded-lg border border-transparent bg-secondary px-3 text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2",
 					props.triggerClass,
 				)}
 				aria-label="Filters"
