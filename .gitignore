@@ -1,6 +1,9 @@
 node_modules/
 dist/
+# generated from ledger/*.jsonl + ledger/sets.json by scripts/generate.mjs
+src/data/
 .DS_Store
+Thumbs.db
 *.local
 
 .trae/

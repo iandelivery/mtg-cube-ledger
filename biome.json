@@ -1,0 +1,20 @@
+{
+	"css": {
+		"parser": {
+			"tailwindDirectives": true
+		}
+	},
+	"files": {
+		"includes": [
+			"**",
+			"!.trae",
+			"!docs",
+			"!dist",
+			"!src/data",
+			"!.vite",
+			"!.vitest",
+			"!.vite-temp",
+			"!pnpm-lock.yaml"
+		]
+	}
+}

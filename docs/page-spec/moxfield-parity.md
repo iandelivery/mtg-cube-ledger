@@ -1,29 +1,63 @@
 # Moxfield Parity Checklist
 
-Goal: cube-page parity with Moxfield — same views, sorting, grouping — minus
-price. "Same" means behaviorally equivalent, not pixel-identical.
+Goal: cube-page parity with Moxfield — the views, sorting, and grouping that
+earn their place, minus price. "Same" means behaviorally equivalent, not
+pixel-identical. Every row cites evidence from
+[docs/design-system/MOXFIELD-REFERENCE.md](../design-system/MOXFIELD-REFERENCE.md).
 
-| Feature | Moxfield | This page | Note |
-|---|---|---|---|
-| Grid view | ✓ | ✓ | image tiles, responsive columns |
-| Table view | ✓ | ✓ | minus the price column |
-| Stack view | ✓ | ✓ | dense scan list |
-| Group: color category | ✓ | ✓ | WUBRG, then multicolor / colorless / lands |
-| Group: card type | ✓ | ✓ | primary type parsed from `type_line` |
-| Group: mana value | ✓ | ✓ | integer buckets, 7+ |
-| Group: rarity | ✓ | ✓ | common → bonus |
-| Group: set | ✓ | ✓ | release-date order via `sets.json` |
-| Sort: name / MV / rarity / set / color | ✓ | ✓ | within groups |
-| Search | name-focused | ✓ | extended: + owner, + notes |
-| Filters | color, rarity, set… | ✓ | ours adds owner, status + proxy style, language, uncertain-only |
-| Hover/detail view | ✓ | ✓ | tap works on mobile |
-| Section collapse | ✓ | ✓ | |
-| Price columns & price sorting | ✓ | ✗ | rejected by decision |
-| Sort by date added | ✓ | ✗ | inherited from the killed `acquired` field |
-| Quantities (count > 1) | ✓ | ✗ | singleton enforced |
-| Custom categories | ✓ | ✗ | deferred until a real need appears |
-| Deck builder / playtest | ✓ | ✗ | out of scope |
-| In-page editing | ✓ | ✗ | page is read-only; the CLI is the only write path |
+Corrections from live probing (2026-12-22): Moxfield ships **six** view modes,
+not three; it has **no section collapse** and **no anonymous search** — the
+earlier version of this file claimed both wrongly.
 
-Divergence summary: no prices, no quantities, no custom categories, no deck
-tooling, read-only page. Everything else: parity.
+| Feature                                         | Moxfield                                                                                     | This page                                          | Note                                                                                                                  |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Grid / visual view                              | ✓ (`visual`)                                                                                 | ✓                                                  | image tiles; Moxfield ~5–6 columns at desktop, 2 at 390 px (C: image-grid capture grouped by Color — "White (57)" section header with mana icon and collapse caret, full-card tiles flowing left-to-right name-ascending (~7 per row at capture width), featured-card panel tracks hover; C: responsive capture at 390 px (iPhone 13) — two card-tile columns, full-width section header row, quantity badge (x1) on tiles, "540 main deck / 0 sideboard" footer persists — captured 2026-12-22) |
+| Table view                                      | ✓ (`table`) — section-grouped rows                                                           | ✓ — flat datagrid, column sort + per-column filter | deliberate divergence (C: text-view capture — three-column section list grouped by Type (Planeswalkers 21, Creatures 215, Sorceries 61, Lands 95), rows of quantity + name + mana pips + expand chevron, foil dot marker, split row "Life // Death" with split pips, featured-card panel with store prices, floating Back to Top, sticky footer — captured 2026-12-22 from the live deck page)                                                                              |
+| Stack view                                      | ✓ (`stacks`)                                                                                 | ✗                                                  | removed by operator decision — deferred                                                                              |
+| Condensed table, spoiler, split stacks          | ✓ (`condensedTable`, `spoiler`, `splitStacks`)                                               | ✗                                                  | deferred (A-04)                                                                                                       |
+| Group: color category                           | ✓ (fixed section order, WUBRG + MC/CL/lands)                                                 | ✓                                                  | same order (P1)                                                                                                       |
+| Group: card type                                | ✓ (default)                                                                                  | ✓                                                  | ours defaults to color category instead — deliberate                                                                  |
+| Group: mana value                               | ✓ (MV-0 stats slice exists, P8)                                                              | ✓                                                  | integer buckets, 7+                                                                                                   |
+| Group: rarity / set                             | unverified                                                                                   | ✓                                                  | ours; no Moxfield evidence either way                                                                                 |
+| Group: tag-based sections                       | ✓ logged in ("Untagged Creatures (1)")                                                       | ✗                                                  | not replicated (C: logged-in capture (ianDelivery) — per-card context menu on Thassa's Oracle: Switch printing, Change tags, Add last tag (#ian), Change details submenu (mana cost / card type / exclude from deck color), Remove, Move to sideboard/considering; per-row prices and collection marks; "Untagged Creatures (1) ~$0.50" section; footer splits total vs unowned — captured 2026-12-22 from the live deck page)                                                                          |
+| Sort: name / mana value                         | ✓ (mana sort inside sections, name tiebreak — P1)                                            | ✓                                                  | same within-section behavior in Grid and Stack; the datagrid sorts flat                                               |
+| Sort: price                                     | ✓ (`price` in sort select, A-04)                                                             | ✗                                                  | rejected by decision                                                                                                  |
+| Sort: rarity / color                            | ✓ (A-04)                                                                                     | ✓                                                  |                                                                                                                       |
+| Sort: set                                       | unverified                                                                                   | ✓                                                  | ours                                                                                                                  |
+| Sort/group persistence                          | across view switches, reset on reload (P2, P2b)                                              | ✓                                                  | same behavior                                                                                                         |
+| URL state                                       | none (P4)                                                                                    | none                                               | same                                                                                                                  |
+| Section collapse                                | ✗ — all carets are row expanders (P3)                                                        | ✓                                                  | deliberate divergence, pending sign-off                                                                               |
+| Search                                          | none anonymous (P6)                                                                          | ✓                                                  | ours; deliberate improvement                                                                                          |
+| Filters                                         | none beyond group/sort (P6)                                                                  | ✓                                                  | ours: owner, status + proxy style, language, uncertain-only, plus per-column filters in the datagrid                  |
+| Hover/detail view                               | ✓ (row popover, P5)                                                                          | ✓                                                  | read-only detail panel                                                                                                |
+| Price per row + footer totals                   | ✓ ($277,710.76; unowned split under Paper — C: view-options and collection-paper captures) | ✗                                                  | rejected by decision                                                                                                  |
+| Collection status (Paper/MTGO/Arena)            | ✓ (owned marks + unowned split, P9)                                                          | ✗                                                  | price-dependent; rejected with it                                                                                     |
+| Quantities > 1                                  | ✓ (qty boxes; this deck is all 1, J-04)                                                      | ✗                                                  | singleton enforced                                                                                                    |
+| Tag chips / owner avatars on rows               | ✓ logged in (C: logged-in capture (ianDelivery) — per-card context menu on Thassa's Oracle: Switch printing, Change tags, Add last tag (#ian), Change details submenu (mana cost / card type / exclude from deck color), Remove, Move to sideboard/considering; per-row prices and collection marks; "Untagged Creatures (1) ~$0.50" section; footer splits total vs unowned — captured 2026-12-22 from the live deck page)                                                    | ✗                                                  | badges cover the same facts                                                                                           |
+| Per-card override menu (mana cost, type, color) | ✓ logged in (C: logged-in capture (ianDelivery) — per-card context menu on Thassa's Oracle: Switch printing, Change tags, Add last tag (#ian), Change details submenu (mana cost / card type / exclude from deck color), Remove, Move to sideboard/considering; per-row prices and collection marks; "Untagged Creatures (1) ~$0.50" section; footer splits total vs unowned — captured 2026-12-22 from the live deck page)                                                    | ✗                                                  | read-only page                                                                                                        |
+| Row management menu (printing, board moves)     | ✓ (P5)                                                                                       | ✗                                                  | read-only page                                                                                                        |
+| Curve analysis                                  | ✓ MV-0 block (P8)                                                                            | ✗                                                  | skipped                                                                                                               |
+| Deck builder / playtest                         | ✓ (C: deck-header capture — purple hero with co-owner credits, "Vintage Cube" title, UNLISTED/NONE visibility badges, tag-lexicon paragraph, social stats row, Playtest/Primer/Share/More/Buy-Sell action bar, featured-card panel, Text/Group/Sort selects, section headers with counts, sticky footer "540 main deck / 0 sideboard" with total price and mana histogram — captured 2026-12-22 from the live deck page)                                                                            | ✗                                                  | out of scope                                                                                                          |
+| In-page editing                                 | ✓                                                                                            | ✗                                                  | page is read-only; the CLI is the only write path                                                                     |
+
+## Deliberate divergences
+
+1. No prices, no collection status, no price sort — the page never renders `$`.
+2. No quantities — singleton enforced.
+3. Two view modes instead of six — grid and table. Stack, condensed table,
+   spoiler, and split stacks stay out until someone asks.
+4. Section collapse stays (Moxfield lacks it) — pending operator sign-off on
+   keeping it.
+5. Search and filters ship though Moxfield (anonymous) has neither — the trio
+   needs owner-based lookup.
+6. No tag-based grouping, tag chips, or owner avatars — the ledger's schema
+   fields render as badges instead.
+7. No management menus — read-only page; the CLI writes.
+8. The table view is a flat datagrid with column sort and per-column filters,
+   not Moxfield's section-grouped table.
+
+## Where Moxfield has no equivalent on this page
+
+- Incoming strip (`pending.jsonl`) — ours only.
+- `notes` field — Moxfield keeps notes in the deck description; ours renders
+  per-card notes in the detail panel.

@@ -1,0 +1,231 @@
+/*
+ * Design tokens for MTG Cube Ledger — mirrors docs/design-system/tokens.json.
+ * Canonical source is the JSON; this file is the CSS projection, imported by
+ * src/App.css.
+ *
+ * Tier rules (enforced by the validator):
+ *   --primitive-*  literal values only
+ *   --semantic-*   var() references into the primitive tier
+ *   --component-*  var() references into the semantic tier
+ *
+ * Two themes. Dark is the default (:root below); the light theme is the
+ * [data-theme="light"] block further down, designed 2026-12-22 per operator
+ * request and toggled by ThemeToggle via data-theme on the root element.
+ * Both remap the semantic tier only; primitives never change meaning.
+ *
+ * Tailwind v4: the @theme block at the bottom re-publishes the semantic tier
+ * under Tailwind's --color-* namespace so utilities like bg-background and
+ * text-muted-foreground keep resolving.
+ */
+
+:root {
+	/* ===== Tier 1 — primitive ===== */
+
+	/* primitive.color.* — observed in src/App.css @theme (50, 700–950);
+     100–400, amber.700, stone.600 are designed for the light theme
+     (operator request, 2026-12-22) and exist in no source file */
+	--primitive-color-warm-50: #f5f4f0;
+	--primitive-color-warm-100: #ece9e2;
+	--primitive-color-warm-200: #ded9cd;
+	--primitive-color-warm-300: #cec7b6;
+	--primitive-color-warm-400: #a39a86;
+	--primitive-color-warm-700: #3a352d;
+	--primitive-color-warm-800: #2e2a23;
+	--primitive-color-warm-900: #201d18;
+	--primitive-color-warm-950: #14120f;
+	--primitive-color-amber-500: #d9a441;
+	--primitive-color-amber-700: #a98033;
+	--primitive-color-stone-400: #a8a29e;
+	--primitive-color-stone-600: #57534e;
+	--primitive-color-rust-600: #b3492f;
+
+	/* primitive.space.* — Tailwind v4 spacing scale */
+	--primitive-space-1: 0.25rem;
+	--primitive-space-2: 0.5rem;
+	--primitive-space-3: 0.75rem;
+	--primitive-space-6: 1.5rem;
+
+	/* primitive.radius.* */
+	--primitive-radius-lg: 0.5rem;
+
+	/* primitive.font.* */
+	--primitive-font-family-sans:
+		ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+		"Segoe UI Symbol", "Noto Color Emoji";
+	--primitive-font-size-16: 1rem;
+	--primitive-font-size-36: 2.25rem;
+	--primitive-font-line-24: 1.5rem;
+	--primitive-font-line-40: 2.5rem;
+	--primitive-font-weight-normal: 400;
+	--primitive-font-weight-medium: 500;
+	--primitive-font-weight-bold: 700;
+	--primitive-font-tracking-tight: -0.025em;
+
+	/* primitive.border.* / primitive.opacity.* */
+	--primitive-border-width-strong: 2px;
+	--primitive-opacity-hover: 0.9;
+
+	/* ===== Tier 2 — semantic ===== */
+
+	/* semantic.color.bg.* */
+	--semantic-color-bg-canvas: var(--primitive-color-warm-950);
+	--semantic-color-bg-surface: var(--primitive-color-warm-900);
+	--semantic-color-bg-raised: var(--primitive-color-warm-800);
+	--semantic-color-bg-active: var(--primitive-color-warm-700);
+
+	/* semantic.color.text.* */
+	--semantic-color-text-primary: var(--primitive-color-warm-50);
+	--semantic-color-text-secondary: var(--primitive-color-stone-400);
+	--semantic-color-text-on-accent: var(--primitive-color-warm-950);
+
+	/* semantic.color.action.* / semantic.color.feedback.* */
+	--semantic-color-action-primary-bg: var(--primitive-color-amber-500);
+	--semantic-color-feedback-destructive-bg: var(--primitive-color-rust-600);
+	--semantic-color-feedback-destructive-text: var(--primitive-color-warm-50);
+
+	/* semantic.color.border.* / semantic.color.focus.* */
+	--semantic-color-border-subtle: var(--primitive-color-warm-700);
+	--semantic-color-focus-ring: var(--primitive-color-amber-500);
+
+	/* semantic.radius.* / semantic.space.* */
+	--semantic-radius-control: var(--primitive-radius-lg);
+	--semantic-space-control-x: var(--primitive-space-6);
+	--semantic-space-control-y: var(--primitive-space-3);
+	--semantic-space-control-stack: var(--primitive-space-2);
+	--semantic-space-control-block: var(--primitive-space-6);
+
+	/* semantic.interaction.* / semantic.border.* */
+	--semantic-interaction-hover-opacity: var(--primitive-opacity-hover);
+	--semantic-border-width-focus: var(--primitive-border-width-strong);
+	--semantic-border-offset-focus: var(--primitive-border-width-strong);
+
+	/* semantic.typography.* / semantic.font.* */
+	--semantic-font-family-sans: var(--primitive-font-family-sans);
+	--semantic-typography-display-font-size: var(--primitive-font-size-36);
+	--semantic-typography-display-line-height: var(--primitive-font-line-40);
+	--semantic-typography-display-font-weight: var(--primitive-font-weight-bold);
+	--semantic-typography-display-letter-spacing: var(
+		--primitive-font-tracking-tight
+	);
+	--semantic-typography-body-font-size: var(--primitive-font-size-16);
+	--semantic-typography-body-line-height: var(--primitive-font-line-24);
+	--semantic-typography-body-font-weight: var(--primitive-font-weight-normal);
+	--semantic-typography-body-medium-font-size: var(--primitive-font-size-16);
+	--semantic-typography-body-medium-line-height: var(--primitive-font-line-24);
+	--semantic-typography-body-medium-font-weight: var(
+		--primitive-font-weight-medium
+	);
+
+	/* ===== Tier 3 — component ===== */
+
+	/* component.button.* */
+	--component-button-primary-bg: var(--semantic-color-action-primary-bg);
+	--component-button-primary-text: var(--semantic-color-text-on-accent);
+	--component-button-radius: var(--semantic-radius-control);
+	--component-button-padding-x: var(--semantic-space-control-x);
+	--component-button-padding-y: var(--semantic-space-control-y);
+	--component-button-hover-opacity: var(--semantic-interaction-hover-opacity);
+	--component-button-focus-outline-width: var(--semantic-border-width-focus);
+	--component-button-focus-outline-offset: var(--semantic-border-offset-focus);
+	--component-button-focus-outline-color: var(--semantic-color-text-primary);
+	--component-button-label-font-size: var(
+		--semantic-typography-body-medium-font-size
+	);
+	--component-button-label-line-height: var(
+		--semantic-typography-body-medium-line-height
+	);
+	--component-button-label-font-weight: var(
+		--semantic-typography-body-medium-font-weight
+	);
+
+	/* component.page.* */
+	--component-page-title-font-size: var(
+		--semantic-typography-display-font-size
+	);
+	--component-page-title-line-height: var(
+		--semantic-typography-display-line-height
+	);
+	--component-page-title-font-weight: var(
+		--semantic-typography-display-font-weight
+	);
+	--component-page-title-letter-spacing: var(
+		--semantic-typography-display-letter-spacing
+	);
+	--component-page-caption: var(--semantic-color-text-secondary);
+	--component-page-caption-gap: var(--semantic-space-control-stack);
+}
+
+/*
+ * ===== Light theme =====
+ *
+ * Mirrors tokens.json "themes.light": semantic-tier remaps only, primitives
+ * stay fixed. Dark is the default (:root above); these apply when the root
+ * element carries [data-theme="light"]. Unchanged mappings (destructive
+ * pair, all non-color tokens) are omitted on purpose.
+ */
+[data-theme="light"] {
+	--semantic-color-bg-canvas: var(--primitive-color-warm-50);
+	--semantic-color-bg-surface: var(--primitive-color-warm-100);
+	--semantic-color-bg-raised: var(--primitive-color-warm-200);
+	--semantic-color-bg-active: var(--primitive-color-warm-300);
+	--semantic-color-text-primary: var(--primitive-color-warm-950);
+	--semantic-color-text-secondary: var(--primitive-color-stone-600);
+	--semantic-color-action-primary-bg: var(--primitive-color-amber-700);
+	--semantic-color-border-subtle: var(--primitive-color-warm-400);
+	--semantic-color-focus-ring: var(--primitive-color-amber-700);
+}
+
+/*
+ * ===== Tailwind v4 bridge =====
+ *
+ * Maps the scaffold's shadcn-convention utilities onto the semantic tier, so
+ * copy-pasted solid-ui/shadcn components keep working (bg-background,
+ * text-muted-foreground, ring-ring, ...). Every mapping is a rename of a
+ * value that today lives verbatim in src/App.css; the semantic token names
+ * are the canonical ones.
+ *
+ * Import this file instead of redeclaring values in App.css to activate.
+ * Composite typography tokens are published as separate longhands because
+ * @theme expects single-value custom properties.
+ */
+@theme {
+	/* App.css --color-background   -> bg canvas */
+	--color-background: var(--semantic-color-bg-canvas);
+	/* App.css --color-foreground   -> text primary */
+	--color-foreground: var(--semantic-color-text-primary);
+	/* App.css --color-card         -> bg surface */
+	--color-card: var(--semantic-color-bg-surface);
+	--color-card-foreground: var(--semantic-color-text-primary);
+	/* App.css --color-popover      -> bg surface */
+	--color-popover: var(--semantic-color-bg-surface);
+	--color-popover-foreground: var(--semantic-color-text-primary);
+	/* App.css --color-primary      -> action primary */
+	--color-primary: var(--semantic-color-action-primary-bg);
+	/* App.css --color-primary-foreground -> text on accent */
+	--color-primary-foreground: var(--semantic-color-text-on-accent);
+	/* App.css --color-secondary    -> bg raised */
+	--color-secondary: var(--semantic-color-bg-raised);
+	--color-secondary-foreground: var(--semantic-color-text-primary);
+	/* App.css --color-muted        -> bg raised */
+	--color-muted: var(--semantic-color-bg-raised);
+	/* App.css --color-muted-foreground -> text secondary */
+	--color-muted-foreground: var(--semantic-color-text-secondary);
+	/* App.css --color-accent       -> bg active */
+	--color-accent: var(--semantic-color-bg-active);
+	--color-accent-foreground: var(--semantic-color-text-primary);
+	/* App.css --color-destructive  -> feedback destructive */
+	--color-destructive: var(--semantic-color-feedback-destructive-bg);
+	--color-destructive-foreground: var(
+		--semantic-color-feedback-destructive-text
+	);
+	/* App.css --color-border/input -> border subtle */
+	--color-border: var(--semantic-color-border-subtle);
+	--color-input: var(--semantic-color-border-subtle);
+	/* App.css --color-ring         -> focus ring */
+	--color-ring: var(--semantic-color-focus-ring);
+
+	/* Non-color framework namespaces, republished from primitives */
+	--font-sans: var(--semantic-font-family-sans);
+	--radius-lg: var(--semantic-radius-control);
+	--spacing: var(--primitive-space-1);
+}
