@@ -5,9 +5,9 @@ import { For, Show } from "solid-js";
 import { COLOR_SECTIONS } from "../lib/cube";
 import { cn } from "../lib/utils";
 import type { CardLine, ColorCategory, Filters } from "../types";
+import { Funnel } from "./Icons";
 
-const controlClass =
-	"size-4 rounded-lg border border-input bg-background data-[checked]:border-primary data-[checked]:bg-primary";
+const controlClass = "size-4 rounded-lg bg-muted data-[checked]:bg-primary";
 const labelClass = "text-sm";
 const groupHeading =
 	"mt-2 mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground first:mt-0";
@@ -53,7 +53,6 @@ export function FilterPopover(props: {
 			f.colors.length +
 			f.owners.length +
 			(f.status !== "all" ? 1 : 0) +
-			(f.proxyStyle !== "all" ? 1 : 0) +
 			f.languages.length +
 			(f.uncertainOnly ? 1 : 0)
 		);
@@ -65,11 +64,12 @@ export function FilterPopover(props: {
 		<Popover gutter={8}>
 			<Popover.Trigger
 				class={cn(
-					"flex h-8 items-center gap-1 rounded-lg border border-border bg-secondary px-3 text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 data-[expanded]:bg-accent",
+					"flex h-8 items-center gap-1 rounded-lg border border-transparent bg-secondary px-3 text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2",
 					props.triggerClass,
 				)}
 				aria-label="Filters"
 			>
+				<Funnel class="size-4" />
 				Filters
 				<Show when={activeCount() > 0}>
 					<span class="rounded-lg bg-primary px-1 text-xs font-medium text-primary-foreground">
@@ -89,7 +89,6 @@ export function FilterPopover(props: {
 										colors: [],
 										owners: [],
 										status: "all",
-										proxyStyle: "all",
 										languages: [],
 										uncertainOnly: false,
 									})
@@ -160,6 +159,20 @@ export function FilterPopover(props: {
 							Proxy
 						</FilterCheckbox>
 						<FilterCheckbox
+							checked={props.filters.status === "proxy-custom"}
+							onChange={(v) =>
+								set({
+									status: v
+										? "proxy-custom"
+										: props.filters.status === "proxy-custom"
+											? "all"
+											: props.filters.status,
+								})
+							}
+						>
+							Proxy Custom
+						</FilterCheckbox>
+						<FilterCheckbox
 							checked={props.filters.status === "authentic"}
 							onChange={(v) =>
 								set({
@@ -173,38 +186,6 @@ export function FilterPopover(props: {
 						>
 							Authentic
 						</FilterCheckbox>
-						<Show when={props.filters.status === "proxy"}>
-							<div class="ml-6 flex gap-3">
-								<FilterCheckbox
-									checked={props.filters.proxyStyle === "faithful"}
-									onChange={(v) =>
-										set({
-											proxyStyle: v
-												? "faithful"
-												: props.filters.proxyStyle === "faithful"
-													? "all"
-													: props.filters.proxyStyle,
-										})
-									}
-								>
-									Faithful
-								</FilterCheckbox>
-								<FilterCheckbox
-									checked={props.filters.proxyStyle === "custom"}
-									onChange={(v) =>
-										set({
-											proxyStyle: v
-												? "custom"
-												: props.filters.proxyStyle === "custom"
-													? "all"
-													: props.filters.proxyStyle,
-										})
-									}
-								>
-									Custom
-								</FilterCheckbox>
-							</div>
-						</Show>
 					</div>
 
 					<Show when={languages().length > 1}>

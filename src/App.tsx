@@ -44,13 +44,19 @@ export default function App() {
 				return false;
 			if (f.owners.length > 0 && !f.owners.includes(c.owner ?? ""))
 				return false;
-			if (f.status !== "all" && c.status !== f.status) return false;
-			if (
-				f.status === "proxy" &&
-				f.proxyStyle !== "all" &&
-				c.proxy_style !== f.proxyStyle
-			)
-				return false;
+			if (f.status !== "all") {
+				if (
+					f.status === "proxy" &&
+					(c.status !== "proxy" || c.proxy_style !== "faithful")
+				)
+					return false;
+				if (
+					f.status === "proxy-custom" &&
+					(c.status !== "proxy" || c.proxy_style !== "custom")
+				)
+					return false;
+				if (f.status === "authentic" && c.status !== "authentic") return false;
+			}
 			if (f.languages.length > 0 && !f.languages.includes(c.language))
 				return false;
 			if (f.uncertainOnly && c.uncertain !== true) return false;
