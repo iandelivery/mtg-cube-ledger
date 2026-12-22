@@ -42,7 +42,7 @@ Everything runs on GitHub Actions and is hosted on GitHub Pages.
 - `Pages` publishes the `gh-pages` branch, which holds the entire live site:
 
   ```
-  gh-pages/                      production site, rebuilt on every push to main
+  gh-pages/                      production site, rebuilt from main
   gh-pages/pr-preview/pr-<n>/    one preview per pull request
   ```
 
@@ -50,6 +50,13 @@ Everything runs on GitHub Actions and is hosted on GitHub Pages.
   `https://iandelivery.github.io/mtg-cube-ledger/pr-preview/pr-<n>/`; the folder
   is deleted when the PR is closed or merged. Previews are limited to branches
   in this repository — fork pull requests get no write token.
+
+`Pages` only runs when the change touches something the build consumes (the
+`paths` lists in its workflow: `src/`, `public/`, `ledger/`, `scripts/`, the
+dependency and config files, and the workflow itself). Docs, tests and tooling
+changes never build or deploy. A path-skipped workflow leaves its checks
+"Pending" on the PR, so branch protection should require the `CI` check, not
+`Pages`.
 
 Both builds pass `BASE_PATH` so Vite emits URLs under the site's subfolder
 (`/mtg-cube-ledger/`, or the deeper `pr-preview/pr-<n>/` for previews). Locally

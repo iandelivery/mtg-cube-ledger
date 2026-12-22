@@ -6,13 +6,42 @@
 #
 # Each job pushes its change to gh-pages and the deploy job then publishes the
 # whole branch, so production and previews never overwrite each other.
+#
+# Only changes that can affect the built site trigger a build: docs, tests,
+# tooling config and other chores never touch production or a preview. Both
+# path lists must stay identical (GitHub Actions cannot share filters between
+# events); add new build inputs to both.
 name: Pages
 
 on:
   push:
     branches: [main]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "ledger/**"
+      - "scripts/**"
+      - "index.html"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "vite.config.ts"
+      - "tsconfig.json"
+      - ".github/actions/setup/**"
+      - ".github/workflows/pages.yml"
   pull_request:
     types: [opened, synchronize, reopened, closed]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "ledger/**"
+      - "scripts/**"
+      - "index.html"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "vite.config.ts"
+      - "tsconfig.json"
+      - ".github/actions/setup/**"
+      - ".github/workflows/pages.yml"
 
 # gh-pages has a single writer: runs queue instead of racing each other. An
 # in-progress run always finishes; a queued one is replaced if a newer run
