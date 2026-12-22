@@ -242,6 +242,7 @@ export function DataGrid(props: {
 	cards: CardLine[];
 	sets: Record<string, SetInfo>;
 	onSelect: (card: CardLine) => void;
+	header?: JSX.Element;
 }) {
 	const columns = buildColumns(props);
 	const table = createTable({
@@ -258,6 +259,7 @@ export function DataGrid(props: {
 	const rows = () => table.getRowModel().rows;
 
 	let scrollEl: HTMLDivElement | undefined;
+	let titleEl: HTMLDivElement | undefined;
 	const [headerEl, setHeaderEl] = createSignal<HTMLDivElement | null>(null);
 	const virtualizer = createVirtualizer({
 		get count() {
@@ -266,8 +268,10 @@ export function DataGrid(props: {
 		getScrollElement: () => scrollEl ?? null,
 		estimateSize: () => ROW_H,
 		overscan: 10,
+		// The margin must cover everything above the sticky thead: the title
+		// plus the header row.
 		get scrollMargin() {
-			return headerEl()?.offsetHeight ?? 0;
+			return (titleEl?.offsetHeight ?? 0) + (headerEl()?.offsetHeight ?? 0);
 		},
 	});
 
@@ -344,6 +348,7 @@ export function DataGrid(props: {
 				ref={scrollEl}
 				class="min-h-0 flex-1 overflow-auto rounded-lg border border-border"
 			>
+				<div ref={(el) => (titleEl = el)}>{props.header}</div>
 				<Show
 					when={rows().length > 0}
 					fallback={

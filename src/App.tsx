@@ -3,9 +3,9 @@ import { DataGrid } from "./components/DataGrid";
 import { DetailDrawer } from "./components/DetailPanel";
 import { SectionBody, SectionHeader } from "./components/GridTile";
 import { IncomingDrawer } from "./components/IncomingStrip";
+import { PageHeader } from "./components/PageHeader";
 import { Toolbar } from "./components/Toolbar";
 import cubeJson from "./data/cube.json";
-import metaJson from "./data/meta.json";
 import pendingJson from "./data/pending.json";
 import setsJson from "./data/sets.json";
 import { groupCards, matchesSearch, sortCards } from "./lib/cube";
@@ -24,7 +24,6 @@ import "./App.css";
 const cards = cubeJson as CardLine[];
 const pending = pendingJson as CardLine[];
 const sets = setsJson as Record<string, SetInfo>;
-const title = (metaJson as { title: string }).title;
 
 export default function App() {
 	const [view, setView] = createSignal<ViewMode>("grid");
@@ -94,24 +93,16 @@ export default function App() {
 				<Show
 					when={view() !== "table"}
 					fallback={
-						<>
-							<header class="mb-4 flex items-baseline gap-2">
-								<h1 class="text-4xl font-bold tracking-tight">{title}</h1>
-								<span class="text-sm font-normal text-muted-foreground">
-									{cards.length} {cards.length === 1 ? "card" : "cards"}
-								</span>
-							</header>
-							<DataGrid cards={filtered()} sets={sets} onSelect={setSelected} />
-						</>
+						<DataGrid
+							cards={filtered()}
+							sets={sets}
+							onSelect={setSelected}
+							header={<PageHeader count={cards.length} />}
+						/>
 					}
 				>
 					<div class="min-h-0 flex-1 overflow-y-auto">
-						<header class="mb-4 flex items-baseline gap-2">
-							<h1 class="text-4xl font-bold tracking-tight">{title}</h1>
-							<span class="text-sm font-normal text-muted-foreground">
-								{cards.length} {cards.length === 1 ? "card" : "cards"}
-							</span>
-						</header>
+						<PageHeader count={cards.length} />
 						<For each={sections()}>
 							{(s) => (
 								<section aria-label={s.label}>
