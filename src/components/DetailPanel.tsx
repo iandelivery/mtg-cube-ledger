@@ -2,7 +2,7 @@ import { Dialog } from "@kobalte/core/dialog";
 import { Show } from "solid-js";
 import { displayImage } from "../lib/cube";
 import type { CardLine, SetInfo } from "../types";
-import { LanguageBadge, StatusBadge, UncertainBadge } from "./Badge";
+import { StatusBadge, UncertainBadge } from "./Badge";
 import { CloseX } from "./Icons";
 import { ManaPips } from "./ManaPips";
 
@@ -39,7 +39,12 @@ export function DetailContent(props: {
 					<div class="foil-overlay rounded-lg" aria-hidden="true" />
 				</Show>
 			</div>
-			<h3 class="text-base font-bold tracking-tight">{c().name}</h3>
+			<h3 class="flex items-center gap-1.5 text-base font-bold tracking-tight">
+				{c().name}
+				<Show when={c().uncertain}>
+					<UncertainBadge />
+				</Show>
+			</h3>
 			<div class={row}>
 				<span class={rowLabel}>Mana cost</span>
 				<ManaPips cost={c().mana_cost} />
@@ -59,9 +64,9 @@ export function DetailContent(props: {
 				<span class={rowLabel}>Rarity</span>
 				<span class="capitalize">{c().rarity}</span>
 			</div>
-			<div class={row}>
+			<div class="flex flex-col gap-0.5 text-sm">
 				<span class={rowLabel}>Type</span>
-				<span class="text-right">{c().type_line}</span>
+				<span class="text-pretty">{c().type_line}</span>
 			</div>
 			<div class={row}>
 				<span class={rowLabel}>Language</span>
@@ -78,12 +83,6 @@ export function DetailContent(props: {
 			<div class={row}>
 				<span class={rowLabel}>Status</span>
 				<StatusBadge card={c()} />
-			</div>
-			<div class="flex gap-1">
-				<LanguageBadge card={c()} />
-				<Show when={c().uncertain}>
-					<UncertainBadge />
-				</Show>
 			</div>
 			<Show when={c().notes}>
 				<p class="border-t border-border pt-2 text-xs text-muted-foreground">
@@ -108,8 +107,8 @@ export function DetailDrawer(props: {
 			}}
 		>
 			<Dialog.Portal>
-				<Dialog.Overlay class="fixed inset-0 z-40 bg-black/60" />
-				<Dialog.Content class="fixed inset-y-0 right-0 z-50 flex w-80 max-w-[85vw] flex-col overflow-y-auto border-l border-border bg-popover p-4 text-popover-foreground focus-visible:outline-2 focus-visible:outline-offset-2">
+				<Dialog.Overlay class="anim-fade fixed inset-0 z-40 bg-black/60" />
+				<Dialog.Content class="anim-drawer-right fixed inset-y-0 right-0 z-50 flex w-80 max-w-[85vw] flex-col overflow-y-auto border-l border-border bg-popover p-4 text-popover-foreground focus-visible:outline-2 focus-visible:outline-offset-2">
 					<div class="mb-2 flex items-center justify-between">
 						<Dialog.Title class="text-sm font-bold tracking-tight">
 							Card details
