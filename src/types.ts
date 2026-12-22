@@ -39,11 +39,12 @@ export type GroupBy = "color" | "type" | "rarity" | "mv" | "set" | "none";
 export type SortKey = "name" | "mv" | "rarity" | "set" | "color";
 export type SortDir = "asc" | "desc";
 
+export type StatusFilter = "all" | "proxy" | "proxy-custom" | "authentic";
+
 export interface Filters {
 	colors: ColorCategory[];
 	owners: string[];
-	status: "all" | CardStatus;
-	proxyStyle: "all" | ProxyStyle;
+	status: StatusFilter;
 	languages: string[];
 	uncertainOnly: boolean;
 }
@@ -52,7 +53,6 @@ export const EMPTY_FILTERS: Filters = {
 	colors: [],
 	owners: [],
 	status: "all",
-	proxyStyle: "all",
 	languages: [],
 	uncertainOnly: false,
 };
