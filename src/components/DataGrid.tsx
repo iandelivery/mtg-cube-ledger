@@ -83,7 +83,9 @@ const cellText = (
 			return (
 				<span class="inline-flex items-center gap-1 whitespace-nowrap">
 					<Show when={sets[c.set]?.icon_svg_uri}>
-						{(uri) => <img src={uri()} alt="" loading="lazy" class="size-4" />}
+						{(uri) => (
+							<img src={uri()} alt="" loading="lazy" class="size-4 set-icon" />
+						)}
 					</Show>
 					<span class="uppercase">{c.set}</span>
 				</span>

@@ -49,7 +49,9 @@ function SetIcon(props: { set: string; sets: Record<string, SetInfo> }) {
 	return (
 		<span class="inline-flex items-center gap-1">
 			<Show when={props.sets[props.set]?.icon_svg_uri}>
-				{(uri) => <img src={uri()} alt="" class="size-4" loading="lazy" />}
+				{(uri) => (
+					<img src={uri()} alt="" class="size-4 set-icon" loading="lazy" />
+				)}
 			</Show>
 			<span class="uppercase">{props.set}</span>
 		</span>
