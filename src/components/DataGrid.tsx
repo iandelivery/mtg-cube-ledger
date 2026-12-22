@@ -56,7 +56,7 @@ const detailTrigger =
 
 /** Shared column template for header and body rows so they stay aligned. */
 const GRID_COLS =
-	"[grid-template-columns:minmax(10rem,2.2fr)_minmax(5.5rem,0.8fr)_minmax(2.75rem,0.45fr)_minmax(4.5rem,0.6fr)_minmax(5rem,0.6fr)_minmax(7rem,0.9fr)_minmax(3.25rem,0.4fr)_minmax(5rem,0.6fr)_minmax(6rem,0.65fr)_minmax(8rem,1.3fr)]";
+	"[grid-template-columns:minmax(10rem,2.2fr)_minmax(5.5rem,0.8fr)_minmax(2.75rem,0.45fr)_minmax(6rem,0.6fr)_minmax(5rem,0.6fr)_minmax(7rem,0.9fr)_minmax(3.25rem,0.4fr)_minmax(5rem,0.6fr)_minmax(6rem,0.65fr)_minmax(8rem,1.3fr)]";
 
 const ROW_H = 33;
 
@@ -444,7 +444,7 @@ export function DataGrid(props: {
 											{(r) => (
 												<tr
 													class={cn(
-														"absolute inset-x-0 top-0 grid items-center overflow-hidden border-b border-border",
+														"absolute inset-x-0 top-0 grid items-center overflow-hidden border-b border-border transition-colors hover:bg-card",
 														GRID_COLS,
 													)}
 													style={{
