@@ -108,6 +108,14 @@
 }
 
 /*
+ * Scryfall set symbols ship as black-on-transparent art; invert them in dark
+ * mode so they read against the dark surface.
+ */
+:root:not([data-theme="light"]) .set-icon {
+	filter: invert(1);
+}
+
+/*
  * solid-loading-skeleton — the package ships the component but no stylesheet
  * (its README references a dist/skeleton.css that does not exist), so the
  * .solid-loading-skeleton rules live here. Colors default to theme tokens so
