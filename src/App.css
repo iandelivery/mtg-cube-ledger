@@ -157,7 +157,16 @@
 			transparent
 		);
 		animation: loading-skeleton var(--animation-duration)
-			var(--animation-direction) infinite;
+			var(--animation-direction) 6;
+	}
+	/*
+	 * Offscreen grid sections skip layout, paint and animation compositing
+	 * entirely; the auto keyword remembers each section's last rendered
+	 * height so the scrollbar stays stable while they are skipped.
+	 */
+	.cv-section {
+		content-visibility: auto;
+		contain-intrinsic-size: auto 48rem;
 	}
 	@keyframes loading-skeleton {
 		to {
