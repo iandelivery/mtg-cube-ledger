@@ -336,59 +336,59 @@ export function DataGrid(props: {
 			</Show>
 			<div ref={scrollEl} class="min-h-0 flex-1 overflow-auto rounded-lg">
 				<div ref={(el) => (titleEl = el)}>{props.header}</div>
-				<Show
-					when={rows().length > 0}
-					fallback={
-						<div class="p-4 text-center text-muted-foreground">
-							No cards match.
-						</div>
-					}
-				>
-					<table class="min-w-full text-left text-sm">
-						<thead>
-							<tr
-								ref={setHeaderEl}
-								class={cn(
-									"sticky top-0 z-20 grid items-stretch bg-secondary",
-									GRID_COLS,
-								)}
-							>
-								<For each={leafColumns}>
-									{(column) => (
-										<th
-											scope="col"
-											class="border-b border-border p-1 font-normal"
+				<table class="min-w-full border-separate border-spacing-0 text-left text-sm">
+					<thead class="sticky top-0 z-20 bg-secondary">
+						<tr ref={setHeaderEl} class={cn("grid items-stretch", GRID_COLS)}>
+							<For each={leafColumns}>
+								{(column) => (
+									<th
+										scope="col"
+										class="border-b border-border p-1 font-normal"
+									>
+										<button
+											type="button"
+											onClick={() => column.toggleSorting()}
+											aria-label={`Sort by ${metaOf(column).label}`}
+											class={cn(
+												"flex w-full items-center gap-1 rounded-lg px-1 py-0.5 transition-opacity hover:opacity-90",
+												column.getIsSorted() !== false
+													? "font-medium text-foreground"
+													: "text-muted-foreground",
+											)}
 										>
-											<button
-												type="button"
-												onClick={() => column.toggleSorting()}
-												aria-label={`Sort by ${metaOf(column).label}`}
-												class={cn(
-													"flex w-full items-center gap-1 rounded-lg px-1 py-0.5 transition-opacity hover:opacity-90",
-													column.getIsSorted() !== false
-														? "font-medium text-foreground"
-														: "text-muted-foreground",
-												)}
-											>
-												{metaOf(column).label}
-												<Show when={column.getIsSorted() !== false}>
-													<SortCaret
-														descending={column.getIsSorted() === "desc"}
-														class="size-3"
-													/>
-												</Show>
-											</button>
-											<Show when={column.getCanFilter()}>
-												{filterControl(column)}
+											{metaOf(column).label}
+											<Show when={column.getIsSorted() !== false}>
+												<SortCaret
+													descending={column.getIsSorted() === "desc"}
+													class="size-3"
+												/>
 											</Show>
-										</th>
-									)}
-								</For>
-							</tr>
-						</thead>
-						<tbody
-							class="relative grid"
-							style={{ height: `${virtualizer.getTotalSize()}px` }}
+										</button>
+										<Show when={column.getCanFilter()}>
+											{filterControl(column)}
+										</Show>
+									</th>
+								)}
+							</For>
+						</tr>
+					</thead>
+					<tbody
+						class="relative grid"
+						style={{
+							height:
+								rows().length > 0 ? `${virtualizer.getTotalSize()}px` : "7rem",
+						}}
+					>
+						<Show
+							when={rows().length > 0}
+							fallback={
+								<tr
+									class="absolute inset-x-0 grid place-items-center"
+									style={{ height: "7rem" }}
+								>
+									<td class="text-sm text-muted-foreground">No cards match.</td>
+								</tr>
+							}
 						>
 							<For each={virtualizer.getVirtualItems()}>
 								{(virtualRow) => {
@@ -419,9 +419,9 @@ export function DataGrid(props: {
 									);
 								}}
 							</For>
-						</tbody>
-					</table>
-				</Show>
+						</Show>
+					</tbody>
+				</table>
 			</div>
 			<p class="mt-1 text-xs text-muted-foreground">
 				{rows().length} of {props.cards.length} cards
