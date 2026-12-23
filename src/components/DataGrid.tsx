@@ -345,16 +345,18 @@ export function DataGrid(props: {
 
 	return (
 		<div class="flex min-h-0 flex-1 flex-col">
-			<Show when={activeFilterCount() > 0}>
-				<button
-					type="button"
-					onClick={() => table.resetColumnFilters()}
-					class="mb-1 self-start rounded-lg border border-border px-2 py-0.5 text-xs text-muted-foreground transition-opacity hover:opacity-90"
-				>
-					Clear {activeFilterCount()} column filter
-					{activeFilterCount() === 1 ? "" : "s"}
-				</button>
-			</Show>
+			<div class="mb-1 flex h-[26px] shrink-0 items-center">
+				<Show when={activeFilterCount() > 0}>
+					<button
+						type="button"
+						onClick={() => table.resetColumnFilters()}
+						class="anim-fade rounded-lg border border-border px-2 py-0.5 text-xs text-muted-foreground transition-opacity hover:opacity-90"
+					>
+						Clear {activeFilterCount()} column filter
+						{activeFilterCount() === 1 ? "" : "s"}
+					</button>
+				</Show>
+			</div>
 			<div ref={scrollEl} class="min-h-0 flex-1 overflow-auto">
 				<div ref={(el) => (titleEl = el)}>{props.header}</div>
 				<table class="min-w-full border-separate border-spacing-0 text-left text-sm">
