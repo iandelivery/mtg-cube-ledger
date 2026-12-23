@@ -14,7 +14,7 @@ import {
 import { ChevronDown } from "./Icons";
 
 const tileTrigger =
-	"group relative block w-full overflow-hidden rounded-lg border border-border cursor-pointer text-left transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2";
+	"group relative block w-full overflow-hidden rounded-lg border border-border cursor-pointer text-left transition-opacity hover:opacity-90";
 const badgeStrip = "absolute inset-x-0 bottom-0 flex flex-wrap gap-1 p-1.5";
 const cardRatio = "aspect-[488/680]";
 
@@ -84,7 +84,7 @@ export function SectionHeader(props: {
 	return (
 		<Collapsible defaultOpen>
 			<Collapsible.Trigger
-				class="group flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left font-bold tracking-tight cursor-pointer transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+				class="group flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left font-bold tracking-tight cursor-pointer transition-opacity hover:opacity-90"
 				aria-label={`Section ${props.label}`}
 			>
 				<ChevronDown class="inline-block size-4 -rotate-90 text-muted-foreground transition-transform group-data-[expanded]:rotate-0" />

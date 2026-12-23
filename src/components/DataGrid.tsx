@@ -17,6 +17,7 @@ import { createSignal, For, Show, untrack } from "solid-js";
 import { primaryType, RARITY_ORDER, setRelease } from "../lib/cube";
 import { cn } from "../lib/utils";
 import type { CardLine, SetInfo } from "../types";
+import { FilterSelect, FilterTextInput } from "./FilterControls";
 import { SortCaret } from "./Icons";
 import { ManaPips } from "./ManaPips";
 
@@ -51,7 +52,7 @@ type ColKey =
 	| "notes";
 
 const detailTrigger =
-	"cursor-pointer text-left transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2";
+	"cursor-pointer text-left transition-opacity hover:opacity-90";
 
 /** Shared column template for header and body rows so they stay aligned. */
 const GRID_COLS =
@@ -283,35 +284,24 @@ export function DataGrid(props: {
 		const { kind, label } = metaOf(column);
 		if (kind === "text") {
 			return (
-				<input
-					type="search"
-					placeholder="contains"
-					aria-label={`Filter ${label}`}
+				<FilterTextInput
+					label={label}
 					value={(column.getFilterValue() as string | undefined) ?? ""}
-					onInput={(e) => column.setFilterValue(e.currentTarget.value)}
-					class="w-full min-w-0 rounded-lg border border-input bg-background px-1 py-0.5 text-xs text-primary placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1"
+					onInput={(v) => column.setFilterValue(v)}
 				/>
 			);
 		}
 		if (kind === "enum") {
 			return (
-				<select
-					aria-label={`Filter ${label}`}
+				<FilterSelect
+					label={label}
 					value={(column.getFilterValue() as string | undefined) ?? ""}
-					onChange={(e) =>
-						column.setFilterValue(e.currentTarget.value || undefined)
-					}
-					class="w-full min-w-0 rounded-lg border border-input bg-background px-1 py-0.5 text-xs text-primary focus-visible:outline-2 focus-visible:outline-offset-1"
-				>
-					<option value="">All</option>
-					<For each={enumOptions(column.id as ColKey, props.cards)}>
-						{(v) => (
-							<option value={v}>
-								{keyLabel(v, column.id as ColKey, props.sets)}
-							</option>
-						)}
-					</For>
-				</select>
+					onChange={(v) => column.setFilterValue(v || undefined)}
+					options={enumOptions(column.id as ColKey, props.cards).map((v) => ({
+						value: v,
+						label: keyLabel(v, column.id as ColKey, props.sets),
+					}))}
+				/>
 			);
 		}
 	};
@@ -338,7 +328,7 @@ export function DataGrid(props: {
 				<button
 					type="button"
 					onClick={() => table.resetColumnFilters()}
-					class="mb-1 self-start rounded-lg border border-border px-2 py-0.5 text-xs text-muted-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+					class="mb-1 self-start rounded-lg border border-border px-2 py-0.5 text-xs text-muted-foreground transition-opacity hover:opacity-90"
 				>
 					Clear {activeFilterCount()} column filter
 					{activeFilterCount() === 1 ? "" : "s"}
@@ -362,7 +352,7 @@ export function DataGrid(props: {
 							<tr
 								ref={setHeaderEl}
 								class={cn(
-									"sticky top-0 z-20 grid items-start bg-secondary",
+									"sticky top-0 z-20 grid items-stretch bg-secondary",
 									GRID_COLS,
 								)}
 							>
@@ -377,7 +367,7 @@ export function DataGrid(props: {
 												onClick={() => column.toggleSorting()}
 												aria-label={`Sort by ${metaOf(column).label}`}
 												class={cn(
-													"flex w-full items-center gap-1 rounded-lg px-1 py-0.5 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2",
+													"flex w-full items-center gap-1 rounded-lg px-1 py-0.5 transition-opacity hover:opacity-90",
 													column.getIsSorted() !== false
 														? "font-medium text-foreground"
 														: "text-muted-foreground",

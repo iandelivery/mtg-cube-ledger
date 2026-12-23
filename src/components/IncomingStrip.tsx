@@ -25,7 +25,7 @@ export function IncomingDrawer(props: {
 					<Dialog.Overlay class="anim-fade fixed inset-0 z-40 bg-black/60" />
 					<Dialog.Content
 						aria-label="Incoming cards"
-						class="anim-drawer-left fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-border bg-popover p-4 text-popover-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
+						class="anim-drawer-left fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-border bg-popover p-4 text-popover-foreground"
 					>
 						<div class="mb-2 flex items-center justify-between">
 							<Dialog.Title class="text-sm font-bold tracking-tight">
@@ -36,7 +36,7 @@ export function IncomingDrawer(props: {
 							</Dialog.Title>
 							<Dialog.CloseButton
 								aria-label="Close incoming"
-								class="size-6 rounded-lg text-muted-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+								class="size-6 rounded-lg text-muted-foreground transition-opacity hover:opacity-90"
 							>
 								<CloseX class="size-4" />
 							</Dialog.CloseButton>

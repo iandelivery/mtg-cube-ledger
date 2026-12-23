@@ -32,7 +32,7 @@ export function ThemeToggle(): JSX.Element {
 			type="button"
 			onClick={apply}
 			aria-label={light() ? "Switch to dark theme" : "Switch to light theme"}
-			class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+			class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-secondary text-foreground transition-opacity hover:opacity-90"
 		>
 			<Show when={light()} fallback={<Sun class="size-4" />}>
 				<Moon class="size-4" />

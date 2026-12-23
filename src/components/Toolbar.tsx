@@ -61,7 +61,7 @@ interface ToolbarProps {
 }
 
 const searchInput =
-	"h-8 rounded-lg border border-input/60 bg-background px-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2";
+	"h-8 rounded-lg border border-input/60 bg-background px-2 text-sm text-foreground placeholder:text-muted-foreground";
 
 /** One toolbar per spec § Toolbar. Group/sort controls vanish in the datagrid view. */
 export function Toolbar(props: ToolbarProps): JSX.Element {
@@ -119,7 +119,7 @@ export function Toolbar(props: ToolbarProps): JSX.Element {
 				<button
 					type="button"
 					onClick={props.onOpenIncoming}
-					class="flex h-8 items-center gap-1.5 rounded-lg border border-transparent bg-secondary px-3 text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+					class="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-transparent bg-secondary px-3 text-sm text-foreground transition-opacity hover:opacity-90"
 				>
 					<Inbox class="size-4" />
 					Incoming

@@ -1,7 +1,7 @@
 import { Checkbox } from "@kobalte/core/checkbox";
 import { Popover } from "@kobalte/core/popover";
 import type { JSX } from "@solidjs/web";
-import { For, Show } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 import { COLOR_SECTIONS } from "../lib/cube";
 import { cn } from "../lib/utils";
 import type { CardLine, ColorCategory, Filters } from "../types";
@@ -41,13 +41,14 @@ export function FilterPopover(props: {
 	onChange: (filters: Filters) => void;
 	triggerClass?: string;
 }) {
+	const [draft, setDraft] = createSignal(props.filters);
 	const owners = () =>
 		[...new Set(props.allCards.map((c) => c.owner ?? ""))]
 			.filter(Boolean)
 			.sort();
 	const languages = () =>
 		[...new Set(props.allCards.map((c) => c.language))].sort();
-	const activeCount = () => {
+	const appliedCount = () => {
 		const f = props.filters;
 		return (
 			f.colors.length +
@@ -57,31 +58,45 @@ export function FilterPopover(props: {
 			(f.uncertainOnly ? 1 : 0)
 		);
 	};
-	const set = (patch: Partial<Filters>) =>
-		props.onChange({ ...props.filters, ...patch });
+	const draftActiveCount = () => {
+		const f = draft();
+		return (
+			f.colors.length +
+			f.owners.length +
+			(f.status !== "all" ? 1 : 0) +
+			f.languages.length +
+			(f.uncertainOnly ? 1 : 0)
+		);
+	};
+	const set = (patch: Partial<Filters>) => setDraft({ ...draft(), ...patch });
 
 	return (
-		<Popover gutter={8}>
+		<Popover
+			gutter={8}
+			onOpenChange={(open) => {
+				if (open) setDraft(props.filters);
+			}}
+		>
 			<Popover.Trigger
 				class={cn(
-					"flex h-8 items-center gap-1 rounded-lg border border-transparent bg-secondary px-3 text-sm text-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2",
+					"flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-transparent bg-secondary px-3 text-sm text-foreground transition-opacity hover:opacity-90",
 					props.triggerClass,
 				)}
 				aria-label="Filters"
 			>
 				<Funnel class="size-4" />
 				Filters
-				<Show when={activeCount() > 0}>
+				<Show when={appliedCount() > 0}>
 					<span class="rounded-lg bg-primary px-1 text-xs font-medium text-primary-foreground">
-						{activeCount()}
+						{appliedCount()}
 					</span>
 				</Show>
 			</Popover.Trigger>
 			<Popover.Portal>
-				<Popover.Content class="anim-pop z-40 w-64 max-h-[70vh] overflow-y-auto rounded-lg border border-border bg-popover p-3 text-popover-foreground focus-visible:outline-2 focus-visible:outline-offset-2">
+				<Popover.Content class="anim-pop z-40 w-64 max-h-[70vh] overflow-y-auto rounded-lg border border-border bg-popover p-3 text-popover-foreground">
 					<div class="mb-2 flex items-center justify-between">
 						<span class="font-bold tracking-tight">Filters</span>
-						<Show when={activeCount() > 0}>
+						<Show when={draftActiveCount() > 0}>
 							<button
 								type="button"
 								onClick={() =>
@@ -93,7 +108,7 @@ export function FilterPopover(props: {
 										uncertainOnly: false,
 									})
 								}
-								class="rounded-lg px-1 text-xs text-muted-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+								class="rounded-lg px-1 text-xs text-muted-foreground transition-opacity hover:opacity-90"
 							>
 								Clear all
 							</button>
@@ -105,12 +120,12 @@ export function FilterPopover(props: {
 						<For each={COLOR_SECTIONS}>
 							{(s) => (
 								<FilterCheckbox
-									checked={props.filters.colors.includes(s.key)}
+									checked={draft().colors.includes(s.key)}
 									onChange={(v) =>
 										set({
 											colors: v
-												? [...props.filters.colors, s.key as ColorCategory]
-												: props.filters.colors.filter((c) => c !== s.key),
+												? [...draft().colors, s.key as ColorCategory]
+												: draft().colors.filter((c) => c !== s.key),
 										})
 									}
 								>
@@ -126,12 +141,12 @@ export function FilterPopover(props: {
 							<For each={owners()}>
 								{(o) => (
 									<FilterCheckbox
-										checked={props.filters.owners.includes(o)}
+										checked={draft().owners.includes(o)}
 										onChange={(v) =>
 											set({
 												owners: v
-													? [...props.filters.owners, o]
-													: props.filters.owners.filter((x) => x !== o),
+													? [...draft().owners, o]
+													: draft().owners.filter((x) => x !== o),
 											})
 										}
 									>
@@ -145,42 +160,42 @@ export function FilterPopover(props: {
 					<p class={groupHeading}>Status</p>
 					<div class="flex flex-col gap-0.5">
 						<FilterCheckbox
-							checked={props.filters.status === "proxy"}
+							checked={draft().status === "proxy"}
 							onChange={(v) =>
 								set({
 									status: v
 										? "proxy"
-										: props.filters.status === "proxy"
+										: draft().status === "proxy"
 											? "all"
-											: props.filters.status,
+											: draft().status,
 								})
 							}
 						>
 							Proxy
 						</FilterCheckbox>
 						<FilterCheckbox
-							checked={props.filters.status === "proxy-custom"}
+							checked={draft().status === "proxy-custom"}
 							onChange={(v) =>
 								set({
 									status: v
 										? "proxy-custom"
-										: props.filters.status === "proxy-custom"
+										: draft().status === "proxy-custom"
 											? "all"
-											: props.filters.status,
+											: draft().status,
 								})
 							}
 						>
 							Proxy Custom
 						</FilterCheckbox>
 						<FilterCheckbox
-							checked={props.filters.status === "authentic"}
+							checked={draft().status === "authentic"}
 							onChange={(v) =>
 								set({
 									status: v
 										? "authentic"
-										: props.filters.status === "authentic"
+										: draft().status === "authentic"
 											? "all"
-											: props.filters.status,
+											: draft().status,
 								})
 							}
 						>
@@ -194,12 +209,12 @@ export function FilterPopover(props: {
 							<For each={languages()}>
 								{(l) => (
 									<FilterCheckbox
-										checked={props.filters.languages.includes(l)}
+										checked={draft().languages.includes(l)}
 										onChange={(v) =>
 											set({
 												languages: v
-													? [...props.filters.languages, l]
-													: props.filters.languages.filter((x) => x !== l),
+													? [...draft().languages, l]
+													: draft().languages.filter((x) => x !== l),
 											})
 										}
 									>
@@ -212,11 +227,20 @@ export function FilterPopover(props: {
 
 					<p class={groupHeading}>Identity</p>
 					<FilterCheckbox
-						checked={props.filters.uncertainOnly}
+						checked={draft().uncertainOnly}
 						onChange={(v) => set({ uncertainOnly: v })}
 					>
 						Uncertain only
 					</FilterCheckbox>
+
+					<div class="mt-3 border-t border-border pt-3">
+						<Popover.CloseButton
+							class="flex h-8 w-full cursor-pointer items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+							onClick={() => props.onChange(draft())}
+						>
+							Apply
+						</Popover.CloseButton>
+					</div>
 				</Popover.Content>
 			</Popover.Portal>
 		</Popover>

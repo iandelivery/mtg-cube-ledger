@@ -44,7 +44,7 @@ export function Select(props: SelectProps) {
 				aria-label={props.ariaLabel}
 				class={cn(
 					"flex h-8 w-full items-center justify-between gap-1 rounded-lg border border-border/60 bg-background px-2 text-sm text-foreground",
-					"transition-opacity hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2",
+					"transition-opacity hover:bg-accent",
 					"data-[expanded]:bg-accent",
 				)}
 			>
