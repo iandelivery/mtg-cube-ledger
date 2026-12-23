@@ -107,7 +107,7 @@ export default function App() {
 						<PageHeader count={cards.length} />
 						<For each={sections()}>
 							{(s) => (
-								<section aria-label={s.label}>
+								<section aria-label={s.label} class="cv-section">
 									<SectionHeader label={s.label} count={s.cards.length}>
 										<SectionBody cards={s.cards} onSelect={setSelected} />
 									</SectionHeader>
