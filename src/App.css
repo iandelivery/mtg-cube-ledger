@@ -59,8 +59,9 @@
 }
 
 /*
- * Mana pip colors — data colors of the game itself (WUBRG), not theme
- * tokens; they are identical in both themes, like card art.
+ * Fallback pip for mana tokens missing from the Scryfall symbol registry.
+ * Generic data colors of the game itself, not theme tokens; identical in
+ * both themes, like card art.
  */
 .mana-pip {
 	display: inline-flex;
@@ -74,27 +75,6 @@
 	line-height: 1;
 	flex-shrink: 0;
 }
-.mana-w {
-	background: #f5f4f0;
-	color: #14120f;
-	border: 1px solid #a39a86;
-}
-.mana-u {
-	background: #3b6ea5;
-	color: #f5f4f0;
-}
-.mana-b {
-	background: #302b26;
-	color: #f5f4f0;
-}
-.mana-r {
-	background: #c04a2a;
-	color: #f5f4f0;
-}
-.mana-g {
-	background: #4f8f47;
-	color: #f5f4f0;
-}
 .mana-generic {
 	background: #8a8378;
 	color: #f5f4f0;
@@ -102,9 +82,6 @@
 [data-theme="light"] .mana-generic {
 	background: #a39a86;
 	color: #14120f;
-}
-[data-theme="light"] .mana-b {
-	background: #14120f;
 }
 
 /*
