@@ -103,7 +103,7 @@ export default function App() {
 						/>
 					}
 				>
-					<div class="min-h-0 flex-1 overflow-y-auto">
+					<div class="min-h-0 flex-1 overflow-y-auto" data-scroll-root>
 						<PageHeader count={cards.length} />
 						<For each={sections()}>
 							{(s) => (

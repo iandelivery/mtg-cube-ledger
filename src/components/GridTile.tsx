@@ -77,7 +77,10 @@ export function GridTile(props: {
  * primitive: trigger is the header row, children render the body. The body
  * mounts once the section first nears the viewport (mount virtualization —
  * offscreen and collapsed sections never build their tiles); after that it
- * stays mounted and .cv-section skips its offscreen paint.
+ * stays mounted and .cv-section skips its offscreen paint. Until reveal the
+ * root carries .cv-pending (48rem reserve) so the list never starts
+ * header-only short — collapsed geometry would pull every section inside the
+ * observer's margin and mount them all at once.
  */
 export function SectionHeader(props: {
 	label: string;
@@ -90,6 +93,9 @@ export function SectionHeader(props: {
 		() => undefined,
 		() => {
 			if (!root) return;
+			// The implicit (viewport) root clips targets to the scroll
+			// container's box, so rootMargin would never extend past it. An
+			// explicit element root honors the margin: mount 600px early.
 			const io = new IntersectionObserver(
 				(entries) => {
 					if (entries.some((e) => e.isIntersecting)) {
@@ -97,14 +103,21 @@ export function SectionHeader(props: {
 						io.disconnect();
 					}
 				},
-				{ rootMargin: "600px 0px" },
+				{
+					root: root.closest("[data-scroll-root]"),
+					rootMargin: "600px 0px",
+				},
 			);
 			io.observe(root);
 			onCleanup(() => io.disconnect());
 		},
 	);
 	return (
-		<Collapsible defaultOpen ref={(el) => (root = el)}>
+		<Collapsible
+			defaultOpen
+			ref={(el) => (root = el)}
+			class={revealed() ? undefined : "cv-pending"}
+		>
 			<Collapsible.Trigger
 				class="group flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left font-bold tracking-tight cursor-pointer transition-opacity hover:opacity-90"
 				aria-label={`Section ${props.label}`}
