@@ -57,7 +57,7 @@ export function Select(props: SelectProps) {
 				<ChevronDown class="size-3.5 shrink-0 text-muted-foreground" />
 			</KSelect.Trigger>
 			<KSelect.Portal>
-				<KSelect.Content class="z-30 max-h-[min(16rem,60vh)] min-w-36 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-none">
+				<KSelect.Content class="z-30 -mt-px max-h-[min(16rem,60vh)] min-w-36 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-none">
 					<KSelect.Listbox />
 				</KSelect.Content>
 			</KSelect.Portal>
