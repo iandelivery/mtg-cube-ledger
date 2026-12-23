@@ -18,7 +18,7 @@ function CardArt(props: { card: CardLine }) {
 	// The drawer renders outside any SkeletonTheme, so mount one here.
 	return (
 		<SkeletonTheme>
-			<div class="relative aspect-[488/680] w-full overflow-hidden rounded-lg">
+			<div class="relative aspect-[488/680] w-full overflow-hidden rounded-xl">
 				<Show when={!loaded()}>
 					<Skeleton
 						inline
@@ -69,7 +69,7 @@ export function DetailContent(props: {
 			<div class="relative">
 				<CardArt card={c()} />
 				<Show when={c().foil}>
-					<div class="foil-overlay rounded-lg" aria-hidden="true" />
+					<div class="foil-overlay rounded-xl" aria-hidden="true" />
 				</Show>
 			</div>
 			<h3 class="flex items-center gap-1.5 text-base font-bold tracking-tight">
