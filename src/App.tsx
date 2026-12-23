@@ -27,7 +27,7 @@ const pending = pendingJson as CardLine[];
 const sets = setsJson as Record<string, SetInfo>;
 
 export default function App() {
-	const [view, setView] = createSignal<ViewMode>("grid");
+	const [view, setView] = createSignal<ViewMode>("table");
 	const [groupBy, setGroupBy] = createSignal<GroupBy>("color");
 	const [sortBy, setSortBy] = createSignal<SortKey>("name");
 	const [sortDir, setSortDir] = createSignal<SortDir>("asc");
@@ -103,7 +103,7 @@ export default function App() {
 						/>
 					}
 				>
-					<div class="min-h-0 flex-1 overflow-y-auto">
+					<div class="min-h-0 flex-1 overflow-y-auto" data-scroll-root>
 						<PageHeader count={cards.length} />
 						<For each={sections()}>
 							{(s) => (

@@ -5,8 +5,8 @@ import { CloseX } from "./Icons";
 
 /**
  * The incoming queue in a left-side drawer (operator direction, replaces the
- * top strip): one compact line per pending card — name · owner · uncertain
- * marker — count in the header.
+ * top strip): two columns per pending card — name over set · collector number
+ * on the left, owner on the right — count in the header.
  */
 export function IncomingDrawer(props: {
 	cards: CardLine[];
@@ -41,22 +41,19 @@ export function IncomingDrawer(props: {
 								<CloseX class="size-4" />
 							</Dialog.CloseButton>
 						</div>
-						<ul class="flex flex-col gap-1">
+						<ul class="flex flex-col divide-y divide-border/60">
 							<For each={props.cards}>
 								{(c) => (
-									<li class="flex items-baseline gap-2 text-sm">
-										<span class="min-w-0 flex-1 font-medium">{c.name}</span>
+									<li class="flex items-center justify-between gap-2 py-1.5 text-sm">
+										<div class="min-w-0">
+											<p class="truncate font-medium">{c.name}</p>
+											<p class="text-xs tabular-nums text-muted-foreground">
+												{c.set.toUpperCase()} · {c.collector_number}
+											</p>
+										</div>
 										<span class="shrink-0 text-muted-foreground">
 											{c.owner ?? ""}
 										</span>
-										<Show when={c.uncertain}>
-											<span
-												class="shrink-0 rounded-lg bg-primary px-1 text-xs font-medium text-primary-foreground"
-												title="uncertain — identity unverified"
-											>
-												?
-											</span>
-										</Show>
 									</li>
 								)}
 							</For>

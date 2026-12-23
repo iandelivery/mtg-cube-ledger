@@ -67,7 +67,7 @@ const searchInput =
 export function Toolbar(props: ToolbarProps): JSX.Element {
 	const inTable = () => props.view === "table";
 	return (
-		<div class="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-border bg-background px-3 py-2">
+		<div class="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-background px-3 py-2 after:absolute after:inset-x-0 after:top-full after:h-px after:bg-border">
 			<div
 				class={cn(
 					"flex gap-1.5",

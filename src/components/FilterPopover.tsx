@@ -93,7 +93,7 @@ export function FilterPopover(props: {
 				</Show>
 			</Popover.Trigger>
 			<Popover.Portal>
-				<Popover.Content class="anim-pop z-40 w-64 max-h-[70vh] overflow-y-auto rounded-lg border border-border bg-popover p-3 text-popover-foreground">
+				<Popover.Content class="anim-pop z-40 -mt-px w-64 max-h-[70vh] overflow-y-auto rounded-lg border border-border bg-popover p-3 text-popover-foreground">
 					<div class="mb-2 flex items-center justify-between">
 						<span class="font-bold tracking-tight">Filters</span>
 						<Show when={draftActiveCount() > 0}>

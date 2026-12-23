@@ -168,6 +168,19 @@
 		content-visibility: auto;
 		contain-intrinsic-size: auto 48rem;
 	}
+	/*
+	 * A not-yet-revealed section's natural height is its header only (~2rem),
+	 * so at grid mount the whole list fits inside the mount observer's 600px
+	 * margin and every section reveals at once. Reserve the same 48rem the
+	 * content-visibility placeholder uses until tiles mount; drop it when the
+	 * user collapses an unrevealed section.
+	 */
+	.cv-pending {
+		min-height: 48rem;
+	}
+	.cv-pending[data-closed] {
+		min-height: 0;
+	}
 	@keyframes loading-skeleton {
 		to {
 			transform: translateX(100%);

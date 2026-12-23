@@ -1,6 +1,6 @@
 import { Collapsible } from "@kobalte/core/collapsible";
 import type { JSX } from "@solidjs/web";
-import { createSignal, For, Show } from "solid-js";
+import { createEffect, createSignal, For, onCleanup, Show } from "solid-js";
 import Skeleton, { SkeletonTheme } from "solid-loading-skeleton";
 import { displayImage } from "../lib/cube";
 import { cn } from "../lib/utils";
@@ -74,15 +74,50 @@ export function GridTile(props: {
 
 /**
  * One collapsible color/type/... section on the Kobalte Collapsible
- * primitive: trigger is the header row, children render the body.
+ * primitive: trigger is the header row, children render the body. The body
+ * mounts once the section first nears the viewport (mount virtualization —
+ * offscreen and collapsed sections never build their tiles); after that it
+ * stays mounted and .cv-section skips its offscreen paint. Until reveal the
+ * root carries .cv-pending (48rem reserve) so the list never starts
+ * header-only short — collapsed geometry would pull every section inside the
+ * observer's margin and mount them all at once.
  */
 export function SectionHeader(props: {
 	label: string;
 	count: number;
 	children: JSX.Element;
 }) {
+	let root: HTMLDivElement | undefined;
+	const [revealed, setRevealed] = createSignal(false);
+	createEffect(
+		() => undefined,
+		() => {
+			if (!root) return;
+			// The implicit (viewport) root clips targets to the scroll
+			// container's box, so rootMargin would never extend past it. An
+			// explicit element root honors the margin: mount 600px early.
+			const io = new IntersectionObserver(
+				(entries) => {
+					if (entries.some((e) => e.isIntersecting)) {
+						setRevealed(true);
+						io.disconnect();
+					}
+				},
+				{
+					root: root.closest("[data-scroll-root]"),
+					rootMargin: "600px 0px",
+				},
+			);
+			io.observe(root);
+			onCleanup(() => io.disconnect());
+		},
+	);
 	return (
-		<Collapsible defaultOpen>
+		<Collapsible
+			defaultOpen
+			ref={(el) => (root = el)}
+			class={revealed() ? undefined : "cv-pending"}
+		>
 			<Collapsible.Trigger
 				class="group flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left font-bold tracking-tight cursor-pointer transition-opacity hover:opacity-90"
 				aria-label={`Section ${props.label}`}
@@ -93,7 +128,9 @@ export function SectionHeader(props: {
 					{props.count}
 				</span>
 			</Collapsible.Trigger>
-			<Collapsible.Content>{props.children}</Collapsible.Content>
+			<Collapsible.Content>
+				<Show when={revealed()}>{props.children}</Show>
+			</Collapsible.Content>
 		</Collapsible>
 	);
 }
