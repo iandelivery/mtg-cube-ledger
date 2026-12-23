@@ -179,6 +179,15 @@
 			transform: none;
 		}
 	}
+
+	/* One soft keyboard-focus ring for every control; individual components
+	   carry no outline utilities of their own. 60% secondary keeps the ring
+	   visible while reading quieter than a hard outline. */
+	:focus-visible {
+		outline: 2px solid
+			color-mix(in oklab, var(--color-muted-foreground) 60%, transparent);
+		outline-offset: 2px;
+	}
 }
 
 /*

@@ -141,14 +141,14 @@ export function DetailDrawer(props: {
 		>
 			<Dialog.Portal>
 				<Dialog.Overlay class="anim-fade fixed inset-0 z-40 bg-black/60" />
-				<Dialog.Content class="anim-drawer-right fixed inset-y-0 right-0 z-50 flex w-80 max-w-[85vw] flex-col overflow-y-auto border-l border-border bg-popover p-4 text-popover-foreground focus-visible:outline-2 focus-visible:outline-offset-2">
+				<Dialog.Content class="anim-drawer-right fixed inset-y-0 right-0 z-50 flex w-80 max-w-[85vw] flex-col overflow-y-auto border-l border-border bg-popover p-4 text-popover-foreground">
 					<div class="mb-2 flex items-center justify-between">
 						<Dialog.Title class="text-sm font-bold tracking-tight">
 							Card details
 						</Dialog.Title>
 						<Dialog.CloseButton
 							aria-label="Close details"
-							class="size-6 rounded-lg text-muted-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+							class="size-6 rounded-lg text-muted-foreground transition-opacity hover:opacity-90"
 						>
 							<CloseX class="size-4" />
 						</Dialog.CloseButton>

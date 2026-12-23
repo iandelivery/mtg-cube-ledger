@@ -17,6 +17,7 @@ import { createSignal, For, Show, untrack } from "solid-js";
 import { primaryType, RARITY_ORDER, setRelease } from "../lib/cube";
 import { cn } from "../lib/utils";
 import type { CardLine, SetInfo } from "../types";
+import { FilterSelect, FilterTextInput } from "./FilterControls";
 import { SortCaret } from "./Icons";
 import { ManaPips } from "./ManaPips";
 
@@ -51,11 +52,11 @@ type ColKey =
 	| "notes";
 
 const detailTrigger =
-	"cursor-pointer text-left transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2";
+	"cursor-pointer text-left transition-opacity hover:opacity-90";
 
 /** Shared column template for header and body rows so they stay aligned. */
 const GRID_COLS =
-	"[grid-template-columns:minmax(10rem,2.2fr)_minmax(5.5rem,0.8fr)_minmax(2.75rem,0.45fr)_minmax(6rem,0.6fr)_minmax(5rem,0.6fr)_minmax(7rem,0.9fr)_minmax(3.25rem,0.4fr)_minmax(5rem,0.6fr)_minmax(6rem,0.65fr)_minmax(8rem,1.3fr)]";
+	"[grid-template-columns:minmax(10rem,2.2fr)_minmax(5.5rem,0.8fr)_minmax(2.75rem,0.45fr)_minmax(6rem,0.6fr)_minmax(5rem,0.6fr)_minmax(7rem,0.9fr)_minmax(5rem,0.5fr)_minmax(5rem,0.6fr)_minmax(6rem,0.65fr)_minmax(8rem,1.3fr)]";
 
 const ROW_H = 33;
 
@@ -217,6 +218,23 @@ const enumOptions = (key: ColKey, cards: CardLine[]): string[] => {
 	return vals;
 };
 
+const RARITY_SHORT: Record<string, string> = {
+	common: "C",
+	uncommon: "U",
+	rare: "R",
+	mythic: "MR",
+	special: "SP",
+	bonus: "B",
+};
+
+/** Compact trigger text: the identifier that matters at a glance in a narrow
+ * header. Options keep their full descriptive label. */
+const shortLabel = (value: string, key: ColKey): string | undefined => {
+	if (key === "set") return value.slice(0, 3);
+	if (key === "rarity") return RARITY_SHORT[value];
+	return undefined;
+};
+
 const keyLabel = (
 	value: string,
 	key: ColKey,
@@ -228,6 +246,9 @@ const keyLabel = (
 	}
 	if (key === "status" || key === "rarity") {
 		return value.charAt(0).toUpperCase() + value.slice(1);
+	}
+	if (key === "language") {
+		return value.toUpperCase();
 	}
 	return value;
 };
@@ -283,35 +304,25 @@ export function DataGrid(props: {
 		const { kind, label } = metaOf(column);
 		if (kind === "text") {
 			return (
-				<input
-					type="search"
-					placeholder="contains"
-					aria-label={`Filter ${label}`}
+				<FilterTextInput
+					label={label}
 					value={(column.getFilterValue() as string | undefined) ?? ""}
-					onInput={(e) => column.setFilterValue(e.currentTarget.value)}
-					class="w-full min-w-0 rounded-lg border border-input bg-background px-1 py-0.5 text-xs text-primary placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-1"
+					onInput={(v) => column.setFilterValue(v)}
 				/>
 			);
 		}
 		if (kind === "enum") {
 			return (
-				<select
-					aria-label={`Filter ${label}`}
+				<FilterSelect
+					label={label}
 					value={(column.getFilterValue() as string | undefined) ?? ""}
-					onChange={(e) =>
-						column.setFilterValue(e.currentTarget.value || undefined)
-					}
-					class="w-full min-w-0 rounded-lg border border-input bg-background px-1 py-0.5 text-xs text-primary focus-visible:outline-2 focus-visible:outline-offset-1"
-				>
-					<option value="">All</option>
-					<For each={enumOptions(column.id as ColKey, props.cards)}>
-						{(v) => (
-							<option value={v}>
-								{keyLabel(v, column.id as ColKey, props.sets)}
-							</option>
-						)}
-					</For>
-				</select>
+					onChange={(v) => column.setFilterValue(v || undefined)}
+					options={enumOptions(column.id as ColKey, props.cards).map((v) => ({
+						value: v,
+						label: keyLabel(v, column.id as ColKey, props.sets),
+						short: shortLabel(v, column.id as ColKey),
+					}))}
+				/>
 			);
 		}
 	};
@@ -334,74 +345,61 @@ export function DataGrid(props: {
 
 	return (
 		<div class="flex min-h-0 flex-1 flex-col">
-			<Show when={activeFilterCount() > 0}>
-				<button
-					type="button"
-					onClick={() => table.resetColumnFilters()}
-					class="mb-1 self-start rounded-lg border border-border px-2 py-0.5 text-xs text-muted-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
-				>
-					Clear {activeFilterCount()} column filter
-					{activeFilterCount() === 1 ? "" : "s"}
-				</button>
-			</Show>
-			<div
-				ref={scrollEl}
-				class="min-h-0 flex-1 overflow-auto rounded-lg border border-border"
-			>
+			<div ref={scrollEl} class="min-h-0 flex-1 overflow-auto">
 				<div ref={(el) => (titleEl = el)}>{props.header}</div>
-				<Show
-					when={rows().length > 0}
-					fallback={
-						<div class="p-4 text-center text-muted-foreground">
-							No cards match.
-						</div>
-					}
-				>
-					<table class="min-w-full text-left text-sm">
-						<thead>
-							<tr
-								ref={setHeaderEl}
-								class={cn(
-									"sticky top-0 z-20 grid items-start bg-secondary",
-									GRID_COLS,
-								)}
-							>
-								<For each={leafColumns}>
-									{(column) => (
-										<th
-											scope="col"
-											class="border-b border-border p-1 font-normal"
+				<table class="min-w-full border-separate border-spacing-0 text-left text-sm">
+					<thead class="sticky top-0 z-20 bg-secondary">
+						<tr ref={setHeaderEl} class={cn("grid items-stretch", GRID_COLS)}>
+							<For each={leafColumns}>
+								{(column) => (
+									<th
+										scope="col"
+										class="border-b border-border p-1 font-normal"
+									>
+										<button
+											type="button"
+											onClick={() => column.toggleSorting()}
+											aria-label={`Sort by ${metaOf(column).label}`}
+											class={cn(
+												"flex w-full items-center gap-1 rounded-lg px-1 py-0.5 transition-opacity hover:opacity-90",
+												column.getIsSorted() !== false
+													? "font-medium text-foreground"
+													: "text-muted-foreground",
+											)}
 										>
-											<button
-												type="button"
-												onClick={() => column.toggleSorting()}
-												aria-label={`Sort by ${metaOf(column).label}`}
-												class={cn(
-													"flex w-full items-center gap-1 rounded-lg px-1 py-0.5 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2",
-													column.getIsSorted() !== false
-														? "font-medium text-foreground"
-														: "text-muted-foreground",
-												)}
-											>
-												{metaOf(column).label}
-												<Show when={column.getIsSorted() !== false}>
-													<SortCaret
-														descending={column.getIsSorted() === "desc"}
-														class="size-3"
-													/>
-												</Show>
-											</button>
-											<Show when={column.getCanFilter()}>
-												{filterControl(column)}
+											{metaOf(column).label}
+											<Show when={column.getIsSorted() !== false}>
+												<SortCaret
+													descending={column.getIsSorted() === "desc"}
+													class="size-3"
+												/>
 											</Show>
-										</th>
-									)}
-								</For>
-							</tr>
-						</thead>
-						<tbody
-							class="relative grid"
-							style={{ height: `${virtualizer.getTotalSize()}px` }}
+										</button>
+										<Show when={column.getCanFilter()}>
+											{filterControl(column)}
+										</Show>
+									</th>
+								)}
+							</For>
+						</tr>
+					</thead>
+					<tbody
+						class="relative grid"
+						style={{
+							height:
+								rows().length > 0 ? `${virtualizer.getTotalSize()}px` : "7rem",
+						}}
+					>
+						<Show
+							when={rows().length > 0}
+							fallback={
+								<tr
+									class="absolute inset-x-0 grid place-items-center"
+									style={{ height: "7rem" }}
+								>
+									<td class="text-sm text-muted-foreground">No cards match.</td>
+								</tr>
+							}
 						>
 							<For each={virtualizer.getVirtualItems()}>
 								{(virtualRow) => {
@@ -432,13 +430,25 @@ export function DataGrid(props: {
 									);
 								}}
 							</For>
-						</tbody>
-					</table>
+						</Show>
+					</tbody>
+				</table>
+			</div>
+			<div class="mt-1 flex h-5 items-center gap-3">
+				<p class="text-xs text-muted-foreground">
+					{rows().length} of {props.cards.length} cards
+				</p>
+				<Show when={activeFilterCount() > 0}>
+					<button
+						type="button"
+						onClick={() => table.resetColumnFilters()}
+						class="anim-fade shrink-0 cursor-pointer rounded-lg bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+					>
+						Clear {activeFilterCount()} column filter
+						{activeFilterCount() === 1 ? "" : "s"}
+					</button>
 				</Show>
 			</div>
-			<p class="mt-1 text-xs text-muted-foreground">
-				{rows().length} of {props.cards.length} cards
-			</p>
 		</div>
 	);
 }

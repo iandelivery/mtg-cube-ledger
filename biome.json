@@ -16,5 +16,32 @@
 			"!.vite-temp",
 			"!pnpm-lock.yaml"
 		]
-	}
+	},
+	"linter": {
+		"rules": {
+			"correctness": {
+				"noRestrictedElements": {
+					"level": "error",
+					"options": {
+						"elements": {
+							"input": "Raw form controls are not allowed. Use the styled wrappers in components/FilterControls.tsx or the Kobalte components.",
+							"select": "Raw form controls are not allowed. Use the styled wrappers in components/FilterControls.tsx or the Kobalte components."
+						}
+					}
+				}
+			}
+		}
+	},
+	"overrides": [
+		{
+			"includes": ["src/components/FilterControls.tsx"],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"noRestrictedElements": "off"
+					}
+				}
+			}
+		}
+	]
 }

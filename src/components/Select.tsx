@@ -5,6 +5,8 @@ import { ChevronDown } from "./Icons";
 export interface SelectOption {
 	value: string;
 	label: string;
+	/** Compact form shown on the trigger once selected; options keep the full label. */
+	short?: string;
 }
 
 interface SelectProps {
@@ -16,7 +18,7 @@ interface SelectProps {
 }
 
 const itemClass =
-	"relative cursor-default rounded-lg py-1.5 pl-6 pr-2 text-sm outline-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[selected]:font-medium";
+	"relative cursor-default whitespace-nowrap rounded-lg py-1.5 pl-6 pr-2 text-sm outline-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[selected]:font-medium";
 
 /**
  * Toolbar select on the Kobalte Select primitive. Trigger and items reference
@@ -30,6 +32,7 @@ export function Select(props: SelectProps) {
 			value={selected()}
 			optionValue={(o) => o.value}
 			onChange={(v) => v && props.onChange(v.value)}
+			placeholder="All"
 			itemComponent={(itemProps) => (
 				<KSelect.Item item={itemProps.item} class={itemClass}>
 					<KSelect.ItemIndicator class="absolute left-1.5 top-1/2 -translate-y-1/2">
@@ -44,17 +47,17 @@ export function Select(props: SelectProps) {
 				aria-label={props.ariaLabel}
 				class={cn(
 					"flex h-8 w-full items-center justify-between gap-1 rounded-lg border border-border/60 bg-background px-2 text-sm text-foreground",
-					"transition-opacity hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2",
+					"transition-opacity hover:bg-accent",
 					"data-[expanded]:bg-accent",
 				)}
 			>
-				<KSelect.Value aria-label={props.ariaLabel}>
-					{selected()?.label ?? ""}
+				<KSelect.Value aria-label={props.ariaLabel} class="min-w-0 truncate">
+					{selected()?.short ?? selected()?.label ?? ""}
 				</KSelect.Value>
-				<ChevronDown class="size-3.5 text-muted-foreground" />
+				<ChevronDown class="size-3.5 shrink-0 text-muted-foreground" />
 			</KSelect.Trigger>
 			<KSelect.Portal>
-				<KSelect.Content class="z-30 min-w-36 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-none">
+				<KSelect.Content class="z-30 max-h-[min(16rem,60vh)] min-w-36 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-none">
 					<KSelect.Listbox />
 				</KSelect.Content>
 			</KSelect.Portal>

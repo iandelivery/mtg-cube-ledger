@@ -9,6 +9,7 @@ import cubeJson from "./data/cube.json";
 import pendingJson from "./data/pending.json";
 import setsJson from "./data/sets.json";
 import { groupCards, matchesSearch, sortCards } from "./lib/cube";
+import { createDebounced } from "./lib/utils";
 import type {
 	CardLine,
 	Filters,
@@ -31,6 +32,7 @@ export default function App() {
 	const [sortBy, setSortBy] = createSignal<SortKey>("name");
 	const [sortDir, setSortDir] = createSignal<SortDir>("asc");
 	const [search, setSearch] = createSignal("");
+	const debouncedSearch = createDebounced(search, 150);
 	const [filters, setFilters] = createSignal<Filters>({ ...EMPTY_FILTERS });
 	const [selected, setSelected] = createSignal<CardLine | null>(null);
 	const [incomingOpen, setIncomingOpen] = createSignal(false);
@@ -38,7 +40,7 @@ export default function App() {
 	const filtered = createMemo(() =>
 		cards.filter((c) => {
 			const f = filters();
-			if (!matchesSearch(c, search())) return false;
+			if (!matchesSearch(c, debouncedSearch())) return false;
 			if (f.colors.length > 0 && !f.colors.includes(c.color_category))
 				return false;
 			if (f.owners.length > 0 && !f.owners.includes(c.owner ?? ""))
