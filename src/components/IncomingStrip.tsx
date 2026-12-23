@@ -5,8 +5,8 @@ import { CloseX } from "./Icons";
 
 /**
  * The incoming queue in a left-side drawer (operator direction, replaces the
- * top strip): one compact line per pending card — name · set · collector
- * number · owner — count in the header.
+ * top strip): two columns per pending card — name over set · collector number
+ * on the left, owner on the right — count in the header.
  */
 export function IncomingDrawer(props: {
 	cards: CardLine[];
@@ -44,11 +44,13 @@ export function IncomingDrawer(props: {
 						<ul class="flex flex-col gap-1">
 							<For each={props.cards}>
 								{(c) => (
-									<li class="flex items-baseline gap-2 text-sm">
-										<span class="min-w-0 flex-1 font-medium">{c.name}</span>
-										<span class="shrink-0 text-xs tabular-nums text-muted-foreground">
-											{c.set.toUpperCase()} · {c.collector_number}
-										</span>
+									<li class="flex items-center justify-between gap-2 text-sm">
+										<div class="min-w-0">
+											<p class="truncate font-medium">{c.name}</p>
+											<p class="text-xs tabular-nums text-muted-foreground">
+												{c.set.toUpperCase()} · {c.collector_number}
+											</p>
+										</div>
 										<span class="shrink-0 text-muted-foreground">
 											{c.owner ?? ""}
 										</span>
