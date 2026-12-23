@@ -345,18 +345,6 @@ export function DataGrid(props: {
 
 	return (
 		<div class="flex min-h-0 flex-1 flex-col">
-			<div class="mb-1 flex h-[26px] shrink-0 items-center">
-				<Show when={activeFilterCount() > 0}>
-					<button
-						type="button"
-						onClick={() => table.resetColumnFilters()}
-						class="anim-fade rounded-lg border border-border px-2 py-0.5 text-xs text-muted-foreground transition-opacity hover:opacity-90"
-					>
-						Clear {activeFilterCount()} column filter
-						{activeFilterCount() === 1 ? "" : "s"}
-					</button>
-				</Show>
-			</div>
 			<div ref={scrollEl} class="min-h-0 flex-1 overflow-auto">
 				<div ref={(el) => (titleEl = el)}>{props.header}</div>
 				<table class="min-w-full border-separate border-spacing-0 text-left text-sm">
@@ -446,9 +434,21 @@ export function DataGrid(props: {
 					</tbody>
 				</table>
 			</div>
-			<p class="mt-1 text-xs text-muted-foreground">
-				{rows().length} of {props.cards.length} cards
-			</p>
+			<div class="mt-1 flex h-5 items-center gap-3">
+				<p class="text-xs text-muted-foreground">
+					{rows().length} of {props.cards.length} cards
+				</p>
+				<Show when={activeFilterCount() > 0}>
+					<button
+						type="button"
+						onClick={() => table.resetColumnFilters()}
+						class="anim-fade shrink-0 cursor-pointer rounded-lg bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+					>
+						Clear {activeFilterCount()} column filter
+						{activeFilterCount() === 1 ? "" : "s"}
+					</button>
+				</Show>
+			</div>
 		</div>
 	);
 }
