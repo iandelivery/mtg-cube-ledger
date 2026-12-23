@@ -1,45 +1,29 @@
 import { For, Show } from "solid-js";
-import { cn } from "../lib/utils";
+import { MANA_SYMBOL_SVG } from "../lib/mana-symbols.generated";
 
-const FACE_COLOR: Record<string, string> = {
-	W: "#f5f4f0",
-	U: "#3b6ea5",
-	B: "#302b26",
-	R: "#c04a2a",
-	G: "#4f8f47",
-};
-
-const pipClass = (symbol: string): string => {
-	if (symbol.length === 1 && FACE_COLOR[symbol])
-		return `mana-pip mana-${symbol.toLowerCase()}`;
-	return "mana-pip mana-generic";
-};
-
-const hybridStyle = (symbol: string): string => {
-	const [a, b] = symbol.split("/");
-	const ca = FACE_COLOR[a] ?? "#8a8378";
-	const cb = FACE_COLOR[b] ?? "#8a8378";
-	return `background: linear-gradient(135deg, ${ca} 50%, ${cb} 50%);`;
-};
-
-/** One face of a mana cost, e.g. "{2}{U}{U}" → pips. */
-function FacePips(props: { face: string }) {
+/** One face of a mana cost, e.g. "{2}{U}{U}" → Scryfall symbols. */
+function FaceSymbols(props: { face: string }) {
 	const tokens = () => props.face.match(/\{[^}]+\}/g) ?? [];
 	return (
 		<For each={tokens()}>
 			{(tok) => {
 				const s = tok.slice(1, -1);
-				const hybrid = s.includes("/");
 				return (
 					<Show
-						when={hybrid}
+						when={MANA_SYMBOL_SVG[s.toLowerCase()]}
 						fallback={
-							<span class={pipClass(s)} title={s}>
+							<span class="mana-pip mana-generic" title={s}>
 								{s}
 							</span>
 						}
 					>
-						<span class={cn("mana-pip")} style={hybridStyle(s)} title={s} />
+						<img
+							src={MANA_SYMBOL_SVG[s.toLowerCase()]}
+							alt=""
+							title={s}
+							loading="lazy"
+							class="size-[0.95rem] shrink-0"
+						/>
 					</Show>
 				);
 			}}
@@ -48,8 +32,9 @@ function FacePips(props: { face: string }) {
 }
 
 /**
- * Mana cost rendered as pip symbols, Moxfield/Scryfall style. Splits the
- * Scryfall cost string on " // " for multi-face cards.
+ * Mana cost rendered as Scryfall's official circular symbols, fetched from
+ * the symbology registry. Splits the Scryfall cost string on " // " for
+ * multi-face cards. Unknown tokens fall back to a plain pip.
  */
 export function ManaPips(props: { cost: string }) {
 	return (
@@ -68,7 +53,7 @@ export function ManaPips(props: { cost: string }) {
 							<Show when={i() > 0}>
 								<span class="px-0.5 text-xs text-muted-foreground">{"//"}</span>
 							</Show>
-							<FacePips face={face} />
+							<FaceSymbols face={face} />
 						</>
 					)}
 				</For>
