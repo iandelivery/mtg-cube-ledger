@@ -5,6 +5,8 @@ import { ChevronDown } from "./Icons";
 export interface SelectOption {
 	value: string;
 	label: string;
+	/** Compact form shown on the trigger once selected; options keep the full label. */
+	short?: string;
 }
 
 interface SelectProps {
@@ -30,6 +32,7 @@ export function Select(props: SelectProps) {
 			value={selected()}
 			optionValue={(o) => o.value}
 			onChange={(v) => v && props.onChange(v.value)}
+			placeholder="All"
 			itemComponent={(itemProps) => (
 				<KSelect.Item item={itemProps.item} class={itemClass}>
 					<KSelect.ItemIndicator class="absolute left-1.5 top-1/2 -translate-y-1/2">
@@ -49,7 +52,7 @@ export function Select(props: SelectProps) {
 				)}
 			>
 				<KSelect.Value aria-label={props.ariaLabel} class="min-w-0 truncate">
-					{selected()?.label ?? ""}
+					{selected()?.short ?? selected()?.label ?? ""}
 				</KSelect.Value>
 				<ChevronDown class="size-3.5 shrink-0 text-muted-foreground" />
 			</KSelect.Trigger>

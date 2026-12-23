@@ -56,7 +56,7 @@ const detailTrigger =
 
 /** Shared column template for header and body rows so they stay aligned. */
 const GRID_COLS =
-	"[grid-template-columns:minmax(10rem,2.2fr)_minmax(5.5rem,0.8fr)_minmax(2.75rem,0.45fr)_minmax(6rem,0.6fr)_minmax(5rem,0.6fr)_minmax(7rem,0.9fr)_minmax(3.25rem,0.4fr)_minmax(5rem,0.6fr)_minmax(6rem,0.65fr)_minmax(8rem,1.3fr)]";
+	"[grid-template-columns:minmax(10rem,2.2fr)_minmax(5.5rem,0.8fr)_minmax(2.75rem,0.45fr)_minmax(6rem,0.6fr)_minmax(5rem,0.6fr)_minmax(7rem,0.9fr)_minmax(5rem,0.5fr)_minmax(5rem,0.6fr)_minmax(6rem,0.65fr)_minmax(8rem,1.3fr)]";
 
 const ROW_H = 33;
 
@@ -218,6 +218,23 @@ const enumOptions = (key: ColKey, cards: CardLine[]): string[] => {
 	return vals;
 };
 
+const RARITY_SHORT: Record<string, string> = {
+	common: "C",
+	uncommon: "U",
+	rare: "R",
+	mythic: "MR",
+	special: "SP",
+	bonus: "B",
+};
+
+/** Compact trigger text: the identifier that matters at a glance in a narrow
+ * header. Options keep their full descriptive label. */
+const shortLabel = (value: string, key: ColKey): string | undefined => {
+	if (key === "set") return value.slice(0, 3);
+	if (key === "rarity") return RARITY_SHORT[value];
+	return undefined;
+};
+
 const keyLabel = (
 	value: string,
 	key: ColKey,
@@ -229,6 +246,9 @@ const keyLabel = (
 	}
 	if (key === "status" || key === "rarity") {
 		return value.charAt(0).toUpperCase() + value.slice(1);
+	}
+	if (key === "language") {
+		return value.toUpperCase();
 	}
 	return value;
 };
@@ -300,6 +320,7 @@ export function DataGrid(props: {
 					options={enumOptions(column.id as ColKey, props.cards).map((v) => ({
 						value: v,
 						label: keyLabel(v, column.id as ColKey, props.sets),
+						short: shortLabel(v, column.id as ColKey),
 					}))}
 				/>
 			);

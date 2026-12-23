@@ -1,6 +1,6 @@
 import { createEffect, createSignal, untrack } from "solid-js";
 import { createDebounced } from "../lib/utils";
-import { Select } from "./Select";
+import { Select, type SelectOption } from "./Select";
 
 const inputClass =
 	"h-8 w-full min-w-0 rounded-lg border border-input/60 bg-background px-2 text-sm text-foreground placeholder:text-muted-foreground";
@@ -49,7 +49,7 @@ export function FilterSelect(props: {
 	label: string;
 	value: string;
 	onChange: (value: string) => void;
-	options: { value: string; label: string }[];
+	options: SelectOption[];
 }) {
 	return (
 		<Select
