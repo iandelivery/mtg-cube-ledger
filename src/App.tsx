@@ -27,7 +27,7 @@ const pending = pendingJson as CardLine[];
 const sets = setsJson as Record<string, SetInfo>;
 
 export default function App() {
-	const [view, setView] = createSignal<ViewMode>("grid");
+	const [view, setView] = createSignal<ViewMode>("table");
 	const [groupBy, setGroupBy] = createSignal<GroupBy>("color");
 	const [sortBy, setSortBy] = createSignal<SortKey>("name");
 	const [sortDir, setSortDir] = createSignal<SortDir>("asc");
