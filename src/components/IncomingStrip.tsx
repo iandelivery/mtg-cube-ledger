@@ -41,10 +41,10 @@ export function IncomingDrawer(props: {
 								<CloseX class="size-4" />
 							</Dialog.CloseButton>
 						</div>
-						<ul class="flex flex-col gap-1">
+						<ul class="flex flex-col divide-y divide-border/60">
 							<For each={props.cards}>
 								{(c) => (
-									<li class="flex items-center justify-between gap-2 text-sm">
+									<li class="flex items-center justify-between gap-2 py-1.5 text-sm">
 										<div class="min-w-0">
 											<p class="truncate font-medium">{c.name}</p>
 											<p class="text-xs tabular-nums text-muted-foreground">
