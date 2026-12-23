@@ -75,7 +75,18 @@ export const createContext = ((defaultValue?: unknown) => {
 	return Object.assign(ctx, { Provider: ctx });
 }) as typeof S.createContext;
 
-export const batch = <T>(fn: () => T): T => S.flush(fn);
+export const batch = <T>(fn: () => T): T => {
+	const result = fn();
+	// Let queued effects flush on the scheduler's own microtask. A forced
+	// synchronous flush here runs inside the component render that created
+	// the table, which drags already-queued third-party effects (Kobalte's
+	// list-state init) into an owned scope — Solid 2 dev diagnostics treat
+	// that as a halt-worthy defect and blank the page. Signal values are
+	// already set by the time fn returns, so callers reading state after a
+	// batch still see the updated values.
+	queueMicrotask(() => S.flush());
+	return result;
+};
 
 export const observable = (value: () => unknown) => ({
 	subscribe(observer: (v: unknown) => void) {
