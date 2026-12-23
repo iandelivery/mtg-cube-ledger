@@ -334,10 +334,7 @@ export function DataGrid(props: {
 					{activeFilterCount() === 1 ? "" : "s"}
 				</button>
 			</Show>
-			<div
-				ref={scrollEl}
-				class="min-h-0 flex-1 overflow-auto rounded-lg border border-border"
-			>
+			<div ref={scrollEl} class="min-h-0 flex-1 overflow-auto rounded-lg">
 				<div ref={(el) => (titleEl = el)}>{props.header}</div>
 				<Show
 					when={rows().length > 0}
