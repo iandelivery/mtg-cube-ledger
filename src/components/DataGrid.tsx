@@ -434,7 +434,7 @@ export function DataGrid(props: {
 					</tbody>
 				</table>
 			</div>
-			<div class="mt-1 flex h-5 items-center gap-3">
+			<div class="mt-2 flex h-5 items-center gap-3">
 				<p class="text-xs text-muted-foreground">
 					{rows().length} of {props.cards.length} cards
 				</p>
