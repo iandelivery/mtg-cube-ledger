@@ -10,7 +10,9 @@ const chip =
  * Per-card badges, exactly the settled set: PROXY/AUTHENTIC (styled by
  * proxy_style), owner, language when ≠ en, "?" when uncertain. Nothing more
  * (spec § Grid — compare Moxfield's tag chips/avatars, a recorded divergence).
- * Built on the Kobalte Badge primitive.
+ * Built on the Kobalte Badge primitive. Proxy and proxy-custom share one
+ * filled look; the owner chip uses the neutral secondary fill so cards'
+ * provenance reads apart from their status at a glance.
  */
 export function StatusBadge(props: { card: CardLine }) {
 	return (
@@ -29,9 +31,7 @@ export function StatusBadge(props: { card: CardLine }) {
 				as="span"
 				class={cn(
 					chip,
-					props.card.proxy_style === "custom"
-						? "border-transparent bg-primary text-primary-foreground"
-						: "border-primary bg-background text-primary",
+					"border-transparent bg-primary text-primary-foreground",
 				)}
 			>
 				PROXY{props.card.proxy_style === "custom" ? " · CUSTOM" : ""}
@@ -43,7 +43,10 @@ export function StatusBadge(props: { card: CardLine }) {
 export function OwnerBadge(props: { card: CardLine }) {
 	return (
 		<Show when={props.card.owner}>
-			<KBadge as="span" class={cn(chip, "bg-background text-muted-foreground")}>
+			<KBadge
+				as="span"
+				class={cn(chip, "border-transparent bg-secondary text-foreground")}
+			>
 				{props.card.owner}
 			</KBadge>
 		</Show>

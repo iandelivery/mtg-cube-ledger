@@ -16,7 +16,7 @@ interface SelectProps {
 }
 
 const itemClass =
-	"relative cursor-default rounded-lg py-1.5 pl-6 pr-2 text-sm outline-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[selected]:font-medium";
+	"relative cursor-default whitespace-nowrap rounded-lg py-1.5 pl-6 pr-2 text-sm outline-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[selected]:font-medium";
 
 /**
  * Toolbar select on the Kobalte Select primitive. Trigger and items reference
@@ -48,13 +48,13 @@ export function Select(props: SelectProps) {
 					"data-[expanded]:bg-accent",
 				)}
 			>
-				<KSelect.Value aria-label={props.ariaLabel}>
+				<KSelect.Value aria-label={props.ariaLabel} class="min-w-0 truncate">
 					{selected()?.label ?? ""}
 				</KSelect.Value>
-				<ChevronDown class="size-3.5 text-muted-foreground" />
+				<ChevronDown class="size-3.5 shrink-0 text-muted-foreground" />
 			</KSelect.Trigger>
 			<KSelect.Portal>
-				<KSelect.Content class="z-30 min-w-36 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-none">
+				<KSelect.Content class="z-30 max-h-[min(16rem,60vh)] min-w-36 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-none">
 					<KSelect.Listbox />
 				</KSelect.Content>
 			</KSelect.Portal>

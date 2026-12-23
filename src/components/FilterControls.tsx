@@ -1,11 +1,13 @@
-import { createEffect, createSignal } from "solid-js";
+import { createEffect, createSignal, untrack } from "solid-js";
 import { createDebounced } from "../lib/utils";
 import { Select } from "./Select";
 
 const inputClass =
-	"h-7 w-full min-w-0 rounded-lg border border-input/60 bg-background px-2 text-xs text-foreground placeholder:text-muted-foreground";
+	"h-8 w-full min-w-0 rounded-lg border border-input/60 bg-background px-2 text-sm text-foreground placeholder:text-muted-foreground";
 
-/** Header text filter. Emits debounced so typing doesn't refilter every key. */
+/** Header text filter. Emits debounced so typing doesn't refilter every key.
+ * External resets (clear button) sync into the field; echoes of our own
+ * debounced emits don't, so the field never fights in-flight typing. */
 export function FilterTextInput(props: {
 	label: string;
 	value: string;
@@ -16,7 +18,9 @@ export function FilterTextInput(props: {
 	createEffect(
 		() => props.value,
 		(v) => {
-			setText(v);
+			if (v !== untrack(debounced)) {
+				setText(v);
+			}
 		},
 	);
 	let last = props.value;
