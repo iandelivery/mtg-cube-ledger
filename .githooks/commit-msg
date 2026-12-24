@@ -1,5 +1,7 @@
 #!/bin/sh
 # Ledger commit-format hook (docs/workflow.md § Linter).
 # One-time activation: git config core.hooksPath .githooks
-# Non-ledger subjects (feat:, docs:, merge commits) pass through.
-node scripts/lint-ledger-commits.mjs --message "$1"
+# Non-ledger subjects (feat:, docs:, merge commits) pass through. --staged
+# diff-pairs the staged ledger lines against the message (one commit per
+# card), so a folded batch is rejected before the commit exists.
+node scripts/lint-ledger-commits.mjs --message "$1" --staged

@@ -20,7 +20,9 @@ day-to-day reference.
 
 One-time setup: `git config core.hooksPath .githooks` — activates the local
 commit-format hook so a malformed ledger commit message is rejected at
-commit time instead of by CI after the push.
+commit time instead of by CI after the push. The hook also diff-pairs the
+staged ledger lines against the message, so a folded batch (one commit
+touching several cards) is rejected before it exists.
 
 ## Task cookbook
 
