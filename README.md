@@ -80,6 +80,11 @@ database:
 the app imports. Card images come from the Scryfall CDN by `scryfall_id`; a
 line's `image` field overrides with a repo-local path.
 
+**Maintaining the ledger** — adding incoming cards, installing upgrades,
+correcting printings or languages, removing cards, the integrity gates, the
+commit-message convention, and the audit commands — is documented step by
+step in [docs/ledger-operations.md](docs/ledger-operations.md).
+
 ## License
 
 MIT
