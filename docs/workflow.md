@@ -82,11 +82,14 @@ pending list [--uncertain] [--owner O]
 
 Two properties of this surface worth pinning:
 
-- **`cube edit` is status-agnostic.** It works on authentic and proxy lines
-  alike — flipping a mis-recorded authentic to proxy
-  (`--status proxy --proxy-style faithful`) is the same command as correcting
-  a proxy's printing. The schema gate enforces the field combos in both
-  directions (style required on proxy lines, forbidden on authentic).
+- **`cube edit` is status-agnostic, in both directions.** It works on
+  authentic and proxy lines alike. Upgrade to proxy
+  (`--status proxy --proxy-style faithful`) requires the style in the same
+  command — a half-flipped line would fail the schema gate, so the CLI
+  refuses it up front. Downgrade to authentic (`--status authentic`) drops
+  the stored `proxy_style` as part of the edit. Both are ordinary gate-run
+  edits: the ledger records what is physically in the cube, and the commit
+  message carries the story.
 - **`cube list` is the evolvable surface.** It is read-only and sits entirely
   outside the write path — no gates, no serialization, no commit — so filters
   and output shapes can change freely in the future without touching anything
@@ -166,10 +169,13 @@ inserted in `(color_category, name)` order, one commit.
 not a separate command.
 
 **G. Cube correction.** A cube line turns out mis-recorded — wrong printing,
-wrong language, or even the wrong status (an "authentic" that is really a
-proxy): `cube edit <id> --set mh2 --collector 183 --lang en` or
-`cube edit <id> --status proxy --proxy-style faithful`. G1 + G2 re-resolve and
-re-derive; the old line is replaced; the story is the commit.
+wrong language, or the wrong status in either direction: an "authentic" that
+is really a proxy (`cube edit <id> --status proxy --proxy-style faithful`),
+or a proxy holding a slot whose authentic is already in hand with no pending
+entry (`cube edit <id> --status authentic`). Printing and language fixes use
+the same command: `cube edit <id> --set mh2 --collector 183 --lang en`. G1 +
+G2 re-resolve and re-derive; the old line is replaced; the story is the
+commit.
 
 **H. Removal.** `cube remove <id> --yes`. If the card has a pending upgrade
 waiting, remove prints a warning (the pending line survives; it will insert
