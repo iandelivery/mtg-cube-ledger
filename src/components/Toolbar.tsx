@@ -18,6 +18,7 @@ import { ThemeToggle } from "./ThemeToggle";
 const VIEW_OPTIONS: SelectOption[] = [
 	{ value: "grid", label: "Grid" },
 	{ value: "table", label: "Table" },
+	{ value: "history", label: "History" },
 ];
 
 const GROUP_OPTIONS: SelectOption[] = [
@@ -63,15 +64,17 @@ interface ToolbarProps {
 const searchInput =
 	"h-8 rounded-lg border border-input/60 bg-background px-2 text-sm text-foreground placeholder:text-muted-foreground";
 
-/** One toolbar per spec § Toolbar. Group/sort controls vanish in the datagrid view. */
+/** One toolbar per spec § Toolbar. Group/sort controls are grid-only; the
+ * card search and filters hide in the history view, which filters itself. */
 export function Toolbar(props: ToolbarProps): JSX.Element {
-	const inTable = () => props.view === "table";
+	const showGridControls = () => props.view === "grid";
+	const cardScoped = () => props.view !== "history";
 	return (
 		<div class="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-background px-3 py-2 after:absolute after:inset-x-0 after:top-full after:h-px after:bg-border">
 			<div
 				class={cn(
 					"flex gap-1.5",
-					inTable() ? undefined : "min-w-[21rem] flex-1",
+					showGridControls() ? "min-w-[21rem] flex-1" : undefined,
 				)}
 			>
 				<Select
@@ -81,7 +84,7 @@ export function Toolbar(props: ToolbarProps): JSX.Element {
 					ariaLabel="View mode"
 					class="w-20 flex-none"
 				/>
-				<Show when={!inTable()}>
+				<Show when={showGridControls()}>
 					<Select
 						options={GROUP_OPTIONS}
 						value={props.groupBy}
@@ -106,16 +109,18 @@ export function Toolbar(props: ToolbarProps): JSX.Element {
 				</Show>
 			</div>
 			<div class="flex min-w-[18rem] flex-1 items-center gap-1.5">
-				<TextField class={cn("min-w-0 flex-1")}>
-					<TextField.Input
-						type="search"
-						placeholder="Search"
-						aria-label="Search"
-						value={props.search}
-						onInput={(e) => props.onSearch(e.currentTarget.value)}
-						class={cn(searchInput, "w-full")}
-					/>
-				</TextField>
+				<Show when={cardScoped()}>
+					<TextField class={cn("min-w-0 flex-1")}>
+						<TextField.Input
+							type="search"
+							placeholder="Search"
+							aria-label="Search"
+							value={props.search}
+							onInput={(e) => props.onSearch(e.currentTarget.value)}
+							class={cn(searchInput, "w-full")}
+						/>
+					</TextField>
+				</Show>
 				<button
 					type="button"
 					onClick={props.onOpenIncoming}
@@ -127,11 +132,13 @@ export function Toolbar(props: ToolbarProps): JSX.Element {
 						{props.incomingCount}
 					</span>
 				</button>
-				<FilterPopover
-					allCards={props.allCards}
-					filters={props.filters}
-					onChange={props.onFilters}
-				/>
+				<Show when={cardScoped()}>
+					<FilterPopover
+						allCards={props.allCards}
+						filters={props.filters}
+						onChange={props.onFilters}
+					/>
+				</Show>
 				<ThemeToggle />
 			</div>
 		</div>

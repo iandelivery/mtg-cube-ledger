@@ -66,6 +66,10 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The generator builds the change-history payload from git log and
+          # refuses shallow clones.
+          fetch-depth: 0
       - uses: ./.github/actions/setup
         if: github.event.action != 'closed'
       - run: pnpm build
@@ -88,6 +92,10 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The generator builds the change-history payload from git log and
+          # refuses shallow clones.
+          fetch-depth: 0
       - uses: ./.github/actions/setup
       - run: pnpm build
         env:
