@@ -34,7 +34,7 @@ export interface SetInfo {
 	released_at: string;
 }
 
-export type ViewMode = "grid" | "table";
+export type ViewMode = "grid" | "table" | "history";
 export type GroupBy = "color" | "type" | "rarity" | "mv" | "set" | "none";
 export type SortKey = "name" | "mv" | "rarity" | "set" | "color";
 export type SortDir = "asc" | "desc";
@@ -56,3 +56,33 @@ export const EMPTY_FILTERS: Filters = {
 	languages: [],
 	uncertainOnly: false,
 };
+
+/** One card named by a history entry (subject bracket or `Card:` line). */
+export interface HistoryCard {
+	name: string;
+	set: string;
+	collectorNumber: string;
+}
+
+/**
+ * One ledger change (docs/workflow.md § History page). Emitted by
+ * scripts/generate.mjs's history step into src/data/history.json; `cards`
+ * is null on legacy-era entries, which are summarized from the commit
+ * subject and diff, not parsed.
+ */
+export interface HistoryEntry {
+	sha: string;
+	/** Commit author date, ISO 8601 with offset. */
+	date: string;
+	action: string;
+	cards: HistoryCard[] | null;
+	owner?: string;
+	reason?: string;
+	summary: string;
+	subject: string;
+}
+
+export interface HistoryData {
+	generatedAt: string;
+	entries: HistoryEntry[];
+}
