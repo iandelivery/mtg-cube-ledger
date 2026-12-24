@@ -402,33 +402,30 @@ export function DataGrid(props: {
 							}
 						>
 							<For each={virtualizer.getVirtualItems()}>
-								{(virtualRow) => {
-									const row = rows()[virtualRow.index];
-									return (
-										<Show when={row}>
-											{(r) => (
-												<tr
-													class={cn(
-														"absolute inset-x-0 top-0 grid items-center overflow-hidden border-b border-border transition-colors hover:bg-card",
-														GRID_COLS,
+								{(virtualRow) => (
+									<Show when={rows()[virtualRow.index]}>
+										{(r) => (
+											<tr
+												class={cn(
+													"absolute inset-x-0 top-0 grid items-center overflow-hidden border-b border-border transition-colors hover:bg-card",
+													GRID_COLS,
+												)}
+												style={{
+													height: `${virtualRow.size}px`,
+													transform: `translateY(${virtualRow.start - untrack(() => virtualizer.options.scrollMargin)}px)`,
+												}}
+											>
+												<For each={leafColumns}>
+													{(column) => (
+														<td class="min-w-0 p-1">
+															{cellContent(column, r().original)}
+														</td>
 													)}
-													style={{
-														height: `${virtualRow.size}px`,
-														transform: `translateY(${virtualRow.start - untrack(() => virtualizer.options.scrollMargin)}px)`,
-													}}
-												>
-													<For each={leafColumns}>
-														{(column) => (
-															<td class="min-w-0 p-1">
-																{cellContent(column, r().original)}
-															</td>
-														)}
-													</For>
-												</tr>
-											)}
-										</Show>
-									);
-								}}
+												</For>
+											</tr>
+										)}
+									</Show>
+								)}
 							</For>
 						</Show>
 					</tbody>
