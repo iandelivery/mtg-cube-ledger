@@ -202,6 +202,10 @@ The workflow this implies, accepted explicitly: **co-owners touch nothing**.
 They report purchases in chat; the developer runs the script, commits, pushes.
 The developer is the system's single write path and availability bottleneck.
 
+The concrete command surface, the per-command integrity gates, the
+verification lifecycle, and the build spec for `cube.mjs` / `validate.mjs` /
+`enrich.mjs` live in [../workflow.md](../workflow.md).
+
 ### CI/CD
 
 GitHub Actions, triggered on every push — event-driven only, no schedules:
