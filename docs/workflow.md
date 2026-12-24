@@ -311,6 +311,19 @@ discipline as the CLI gates.
   `{ sha, date, action, cards: [{name, set, collector_number}], owner?,
   reason?, summary }`. Bulk commits emit one grouped entry with `cards: []`
   expanded per `Card:` line.
+- **Pairing with ledger commits is by construction.** `history.json` is a
+  gitignored build artifact with no writer of its own — it is regenerated
+  from the ledger commits themselves, from the same checkout as the cube
+  payload, at the same instant. A ledger commit is the only input that can
+  change it; neither file can move without the other. Two generator guards
+  turn that reasoning into a check that blocks deploy:
+  - **Shallow-clone refusal** — `git rev-parse --is-shallow-repository`
+    must be false before the history step runs; a shallow checkout would
+    silently truncate `git log` and ship a partial record.
+  - **Completeness invariant** — every `scryfall_id` in both ledger files
+    must appear in at least one parsed history entry (the initial
+    `ledger(import)` commit's `Card:` lines cover pre-format cards). A
+    dropped, misparsed, or format-violating ledger commit fails the build.
 - **UI**: third view mode — **History** — in the toolbar next to Grid and
   Table. Reverse-chronological list; each row renders date, action badge,
   card name (opens the existing detail drawer), `[set #cn]`, owner, and the
