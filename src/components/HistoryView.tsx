@@ -131,22 +131,34 @@ export function HistoryView(props: {
 
 	return (
 		<div class="flex min-h-0 flex-1 flex-col">
-			<div class="flex flex-wrap items-center gap-2">
-				<div class="w-28 flex-none">
-					<FilterSelect
-						label="Filter by action"
-						value={action()}
-						onChange={setAction}
-						options={actions().map((a) => ({ value: a, label: a }))}
-					/>
+			{/* py-1 gives the 4px focus ring (2px outline + 2px offset) room to
+				render without overlapping the day headings below. */}
+			<div class="flex flex-wrap items-center gap-2 py-1">
+				<div class="flex items-center gap-1.5">
+					<span class="text-xs text-muted-foreground" aria-hidden="true">
+						Action
+					</span>
+					<div class="w-28">
+						<FilterSelect
+							label="Filter by action"
+							value={action()}
+							onChange={setAction}
+							options={actions().map((a) => ({ value: a, label: a }))}
+						/>
+					</div>
 				</div>
-				<div class="w-32 flex-none">
-					<FilterSelect
-						label="Filter by owner"
-						value={owner()}
-						onChange={setOwner}
-						options={owners().map((o) => ({ value: o, label: o }))}
-					/>
+				<div class="flex items-center gap-1.5">
+					<span class="text-xs text-muted-foreground" aria-hidden="true">
+						Owner
+					</span>
+					<div class="w-32">
+						<FilterSelect
+							label="Filter by owner"
+							value={owner()}
+							onChange={setOwner}
+							options={owners().map((o) => ({ value: o, label: o }))}
+						/>
+					</div>
 				</div>
 				<div class="min-w-[12rem] flex-1">
 					<FilterTextInput
