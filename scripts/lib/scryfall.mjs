@@ -109,11 +109,11 @@ async function apiGet(path) {
 
 /**
  * Exact-print lookup (G1): the one card for set + collector_number +
- * language. Throws code "not_found" with a human message when the printing
- * does not exist.
+ * language (GET /cards/{set}/{collector_number}/{lang}). Throws code
+ * "not_found" with a human message when the printing does not exist.
  */
 export async function getCardByPrinting({ set, collectorNumber, lang = "en" }) {
-	const path = `/cards/set/${set}/${collectorNumber}/${lang}`;
+	const path = `/cards/${set}/${collectorNumber}/${lang}`;
 	try {
 		return await apiGet(path);
 	} catch (err) {
@@ -122,6 +122,23 @@ export async function getCardByPrinting({ set, collectorNumber, lang = "en" }) {
 			"not_found",
 			`no Scryfall card for ${set} ${collectorNumber} (${lang})`,
 			"check set code, collector number, and language against scryfall.com",
+		);
+	}
+}
+
+/**
+ * One card by scryfall_id: GET /cards/{id}. Throws a structured not_found
+ * error when the id does not exist.
+ */
+export async function getCardById(id) {
+	try {
+		return await apiGet(`/cards/${id}`);
+	} catch (err) {
+		if (err.code !== "not_found") throw err;
+		throw scryfallError(
+			"not_found",
+			`no Scryfall card with id ${id}`,
+			"check the id against the card's scryfall.com URL",
 		);
 	}
 }

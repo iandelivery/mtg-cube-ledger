@@ -101,6 +101,8 @@ export const KEY_ORDER = [
 
 /** Gate display names, keyed by gate tag — error lines read `error [G3 schema] …`. */
 export const GATES = {
+	G1: "exact-print",
+	G2: "derived fields",
 	G3: "schema",
 	G4: "singleton",
 	G5: "lifecycle",
