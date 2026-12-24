@@ -202,6 +202,10 @@ The workflow this implies, accepted explicitly: **co-owners touch nothing**.
 They report purchases in chat; the developer runs the script, commits, pushes.
 The developer is the system's single write path and availability bottleneck.
 
+The concrete command surface, the per-command integrity gates, the
+verification lifecycle, and the build spec for `cube.mjs` / `validate.mjs` /
+`enrich.mjs` live in [../workflow.md](../workflow.md).
+
 ### CI/CD
 
 GitHub Actions, triggered on every push — event-driven only, no schedules:
@@ -328,8 +332,11 @@ docs/page-spec/            # page spec + Moxfield parity checklist
 
 - Confirm co-owners can reach `*.pages.dev` from their networks (Cloudflare is
   generally CN-reachable; verify with the actual people).
-- Upgrade history is visible via Git log (each swap is a one-line commit);
-  build a rendered history view only if a real need appears.
+- ~~Upgrade history is visible via Git log; build a rendered history view only
+  if a real need appears.~~ Need confirmed 2026-12-24: two of three owners
+  cannot use git. Designed in
+  [../workflow.md](../workflow.md) § Change record — commit format, linter,
+  and a History view mode on the page.
 
 ---
 
