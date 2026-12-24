@@ -1,0 +1,5 @@
+#!/bin/sh
+# Ledger commit-format hook (docs/workflow.md § Linter).
+# One-time activation: git config core.hooksPath .githooks
+# Non-ledger subjects (feat:, docs:, merge commits) pass through.
+node scripts/lint-ledger-commits.mjs --message "$1"

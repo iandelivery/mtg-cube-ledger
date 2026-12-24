@@ -24,4 +24,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: node scripts/enrich.mjs --changed --base-ref origin/main
+      # Commit-format backstop: an empty range passes, so the step is
+      # safe to run unconditionally, including pushes to main.
+      - name: Lint ledger commit format
+        run: node scripts/lint-ledger-commits.mjs --range origin/main..HEAD
       - run: pnpm build
