@@ -14,7 +14,7 @@ import {
 } from "@tanstack/solid-table";
 import { createVirtualizer } from "@tanstack/solid-virtual";
 import { createSignal, For, Show, untrack } from "solid-js";
-import { primaryType, RARITY_ORDER, setRelease } from "../lib/cube";
+import { primaryType, RARITY_ORDER } from "../lib/cube";
 import { cn } from "../lib/utils";
 import type { CardLine, SetInfo } from "../types";
 import { FilterSelect, FilterTextInput } from "./FilterControls";
@@ -116,10 +116,7 @@ const makeSort =
 		return d !== 0 ? d : a.original.name.localeCompare(b.original.name);
 	};
 
-const buildColumns = (props: {
-	sets: Record<string, SetInfo>;
-	onSelect: (c: CardLine) => void;
-}): DColumnDef[] => {
+const buildColumns = (): DColumnDef[] => {
 	return [
 		{
 			id: "name",
@@ -134,10 +131,7 @@ const buildColumns = (props: {
 			header: "Set",
 			meta: { label: "Set", kind: "enum" },
 			accessorFn: (c) => c.set,
-			sortFn: makeSort(
-				(c) =>
-					setRelease(props.sets, c.set) + c.collector_number.padStart(6, "0"),
-			),
+			enableSorting: false,
 			filterFn: filterFn_equals,
 		},
 		{
@@ -167,7 +161,7 @@ const buildColumns = (props: {
 			header: "Type",
 			meta: { label: "Type", kind: "enum" },
 			accessorFn: (c) => primaryType(c.type_line),
-			sortFn: makeSort((c) => primaryType(c.type_line)),
+			enableSorting: false,
 			filterFn: filterFn_equals,
 		},
 		{
@@ -199,7 +193,7 @@ const buildColumns = (props: {
 			header: "Notes",
 			meta: { label: "Notes", kind: "text" },
 			accessorFn: (c) => c.notes ?? "",
-			sortFn: makeSort((c) => c.notes ?? ""),
+			enableSorting: false,
 			filterFn: filterFn_includesString,
 		},
 	];
@@ -265,7 +259,7 @@ export function DataGrid(props: {
 	onSelect: (card: CardLine) => void;
 	header?: JSX.Element;
 }) {
-	const columns = buildColumns(props);
+	const columns = buildColumns();
 	const table = createTable({
 		get data() {
 			return props.cards;
@@ -356,25 +350,34 @@ export function DataGrid(props: {
 										scope="col"
 										class="border-b border-border p-1 font-normal"
 									>
-										<button
-											type="button"
-											onClick={() => column.toggleSorting()}
-											aria-label={`Sort by ${metaOf(column).label}`}
-											class={cn(
-												"flex w-full items-center gap-1 rounded-lg px-1 py-0.5 transition-opacity hover:opacity-90",
-												column.getIsSorted() !== false
-													? "font-medium text-foreground"
-													: "text-muted-foreground",
-											)}
+										<Show
+											when={column.getCanSort()}
+											fallback={
+												<span class="flex w-full items-center gap-1 rounded-lg px-1 py-0.5 text-muted-foreground">
+													{metaOf(column).label}
+												</span>
+											}
 										>
-											{metaOf(column).label}
-											<Show when={column.getIsSorted() !== false}>
-												<SortCaret
-													descending={column.getIsSorted() === "desc"}
-													class="size-3"
-												/>
-											</Show>
-										</button>
+											<button
+												type="button"
+												onClick={() => column.toggleSorting()}
+												aria-label={`Sort by ${metaOf(column).label}`}
+												class={cn(
+													"flex w-full items-center gap-1 rounded-lg px-1 py-0.5 transition-opacity hover:opacity-90",
+													column.getIsSorted() !== false
+														? "font-medium text-foreground"
+														: "text-muted-foreground",
+												)}
+											>
+												{metaOf(column).label}
+												<Show when={column.getIsSorted() !== false}>
+													<SortCaret
+														descending={column.getIsSorted() === "desc"}
+														class="size-3"
+													/>
+												</Show>
+											</button>
+										</Show>
 										<Show when={column.getCanFilter()}>
 											{filterControl(column)}
 										</Show>
@@ -402,33 +405,30 @@ export function DataGrid(props: {
 							}
 						>
 							<For each={virtualizer.getVirtualItems()}>
-								{(virtualRow) => {
-									const row = rows()[virtualRow.index];
-									return (
-										<Show when={row}>
-											{(r) => (
-												<tr
-													class={cn(
-														"absolute inset-x-0 top-0 grid items-center overflow-hidden border-b border-border transition-colors hover:bg-card",
-														GRID_COLS,
+								{(virtualRow) => (
+									<Show when={rows()[virtualRow.index]}>
+										{(r) => (
+											<tr
+												class={cn(
+													"absolute inset-x-0 top-0 grid items-center overflow-hidden border-b border-border transition-colors hover:bg-card",
+													GRID_COLS,
+												)}
+												style={{
+													height: `${virtualRow.size}px`,
+													transform: `translateY(${virtualRow.start - untrack(() => virtualizer.options.scrollMargin)}px)`,
+												}}
+											>
+												<For each={leafColumns}>
+													{(column) => (
+														<td class="min-w-0 p-1">
+															{cellContent(column, r().original)}
+														</td>
 													)}
-													style={{
-														height: `${virtualRow.size}px`,
-														transform: `translateY(${virtualRow.start - untrack(() => virtualizer.options.scrollMargin)}px)`,
-													}}
-												>
-													<For each={leafColumns}>
-														{(column) => (
-															<td class="min-w-0 p-1">
-																{cellContent(column, r().original)}
-															</td>
-														)}
-													</For>
-												</tr>
-											)}
-										</Show>
-									);
-								}}
+												</For>
+											</tr>
+										)}
+									</Show>
+								)}
 							</For>
 						</Show>
 					</tbody>
