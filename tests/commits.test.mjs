@@ -211,36 +211,51 @@ describe("CLI", () => {
 
 		mkdirSync(join(repo, "ledger"));
 		const cube = join(repo, "ledger", "cube.jsonl");
-		writeFileSync(cube, '{"name":"Lightning Bolt"}\n');
+		const pending = join(repo, "ledger", "pending.jsonl");
+		writeFileSync(
+			cube,
+			'{"scryfall_id":"id-bolt","name":"Lightning Bolt","set":"m10","collector_number":"146"}\n',
+		);
 		git(["add", "."]);
 		git(["commit", "-m", "chore: seed the ledger"]);
 
-		writeFileSync(cube, '{"name":"Lightning Bolt"}\n{"name":"Cabal Ritual"}\n');
-		git(["add", "."]);
-		git([
-			"commit",
-			"-m",
-			"ledger(pending-add): Cabal Ritual [tor 51]",
-			"-m",
-			`Id: ${ID}\nOwner: Ryan Ke`,
-		]);
-
-		writeFileSync(cube, '{"name":"Lightning Bolt"}\n{"name":"Zuran Orb"}\n');
-		git(["add", "."]);
-		git(["commit", "-m", "ledger(add): Zuran Orb [2ed 281]"]);
-
-		git(["checkout", "-b", "side"]);
+		// pending-add writes the intake line into pending.jsonl, exactly one.
 		writeFileSync(
-			cube,
-			'{"name":"Lightning Bolt"}\n{"name":"Archon of Cruelty"}\n',
+			pending,
+			'{"scryfall_id":"id-ritual","name":"Cabal Ritual","set":"tor","collector_number":"51"}\n',
 		);
 		git(["add", "."]);
 		git([
 			"commit",
 			"-m",
-			"ledger(pending-install): Archon of Cruelty [mh2 75]",
+			"ledger(pending-add): Cabal Ritual [tor #51]",
 			"-m",
-			"Id: id-archon",
+			`Id: id-ritual\nOwner: Ryan Ke`,
+		]);
+
+		// The deliberately bad commit: a card action without the Id trailer.
+		writeFileSync(
+			cube,
+			'{"scryfall_id":"id-bolt","name":"Lightning Bolt","set":"m10","collector_number":"146"}\n{"scryfall_id":"id-zuran","name":"Zuran Orb","set":"2ed","collector_number":"281"}\n',
+		);
+		git(["add", "."]);
+		git(["commit", "-m", "ledger(add): Zuran Orb [2ed 281]"]);
+
+		git(["checkout", "-b", "side"]);
+		// The install: the pending Cabal Ritual line leaves, the cube
+		// gains exactly that card.
+		writeFileSync(
+			cube,
+			'{"scryfall_id":"id-bolt","name":"Lightning Bolt","set":"m10","collector_number":"146"}\n{"scryfall_id":"id-zuran","name":"Zuran Orb","set":"2ed","collector_number":"281"}\n{"scryfall_id":"id-ritual","name":"Cabal Ritual","set":"tor","collector_number":"51"}\n',
+		);
+		writeFileSync(pending, "");
+		git(["add", "."]);
+		git([
+			"commit",
+			"-m",
+			"ledger(pending-install): Cabal Ritual [tor #51]",
+			"-m",
+			"Id: id-ritual",
 		]);
 		git(["checkout", "-"]);
 		git([
