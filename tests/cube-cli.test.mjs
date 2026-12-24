@@ -2,6 +2,8 @@
 // the same surface the CLI wrapper calls — with a stubbed Scryfall client
 // and a seeded ledger dir in tmp, then asserts on the exit code, the
 // stdout/stderr text, and the file bytes the command left behind.
+// Fixtures (cards, lines, stub client, seed/run harness) are shared with
+// tests/pending-cli.test.mjs and live in ./helpers.mjs.
 import { execFileSync } from "node:child_process";
 import {
 	existsSync,
@@ -9,182 +11,25 @@ import {
 	readdirSync,
 	readFileSync,
 	rmSync,
-	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cubeMain } from "../scripts/cube.mjs";
 import { serializeLedger } from "../scripts/lib/schema.mjs";
+import {
+	archonLine,
+	card,
+	cubeLine,
+	pendingLine,
+	runCli,
+	seedDir,
+	stableLine,
+	stubClient,
+} from "./helpers.mjs";
 
 // ---------------------------------------------------------------------------
-// Fixtures
-
-const sets = {
-	m10: { name: "Magic 2010", icon_svg_uri: "https://example.com/m10.svg" },
-	mh2: {
-		name: "Modern Horizons 2",
-		icon_svg_uri: "https://example.com/mh2.svg",
-	},
-	"2ed": {
-		name: "Unlimited Edition",
-		icon_svg_uri: "https://example.com/2ed.svg",
-	},
-	mom: {
-		name: "March of the Machine",
-		icon_svg_uri: "https://example.com/mom.svg",
-	},
-	neo: {
-		name: "Kamigawa: Neon Dynasty",
-		icon_svg_uri: "https://example.com/neo.svg",
-	},
-};
-
-/** A Scryfall card object for the stub client. */
-const card = (over = {}) => ({
-	id: "id-bolt",
-	name: "Lightning Bolt",
-	lang: "en",
-	set: "m10",
-	collector_number: "146",
-	cmc: 1,
-	mana_cost: "{R}",
-	colors: ["R"],
-	type_line: "Instant",
-	rarity: "common",
-	finishes: ["nonfoil", "foil"],
-	...over,
-});
-
-const STUB_CARDS = [
-	card(),
-	card({
-		id: "id-archon",
-		name: "Archon of Cruelty",
-		set: "mh2",
-		collector_number: "75",
-		cmc: 8,
-		mana_cost: "{6}{B}{B}",
-		colors: ["B"],
-		type_line: "Creature — Archon",
-		rarity: "mythic",
-		finishes: ["nonfoil"],
-	}),
-	card({
-		id: "id-zuran",
-		name: "Zuran Orb",
-		set: "2ed",
-		collector_number: "281",
-		cmc: 0,
-		mana_cost: "",
-		colors: [],
-		type_line: "Artifact",
-		rarity: "common",
-		finishes: ["nonfoil"],
-	}),
-	// Two Fblthp printings — the ambiguity fixture.
-	card({
-		id: "id-fblthp-mom",
-		name: "Fblthp",
-		set: "mom",
-		collector_number: "435",
-		cmc: 2,
-		mana_cost: "{1}{U}",
-		colors: ["U"],
-		type_line: "Creature — Homunculus",
-		rarity: "common",
-		finishes: ["nonfoil"],
-	}),
-	card({
-		id: "id-fblthp-2xm",
-		name: "Fblthp",
-		set: "mh2",
-		collector_number: "296",
-		cmc: 2,
-		mana_cost: "{1}{U}",
-		colors: ["U"],
-		type_line: "Creature — Homunculus",
-		rarity: "rare",
-		finishes: ["nonfoil", "foil"],
-	}),
-	// The Japanese Lightning Bolt printing — the re-resolve fixture. The
-	// stub prints it in the same set/number slot the stored line names.
-	card({
-		id: "id-bolt-ja",
-		lang: "ja",
-	}),
-];
-
-const cubeLine = (over = {}) => ({
-	name: "Lightning Bolt",
-	scryfall_id: "id-bolt",
-	set: "m10",
-	collector_number: "146",
-	status: "authentic",
-	language: "en",
-	owner: "ian",
-	color_category: "r",
-	mana_value: 1,
-	mana_cost: "{R}",
-	rarity: "common",
-	type_line: "Instant",
-	...over,
-});
-
-const archonLine = () =>
-	cubeLine({
-		name: "Archon of Cruelty",
-		scryfall_id: "id-archon",
-		set: "mh2",
-		collector_number: "75",
-		status: "proxy",
-		proxy_style: "faithful",
-		color_category: "b",
-		mana_value: 8,
-		mana_cost: "{6}{B}{B}",
-		rarity: "mythic",
-		type_line: "Creature — Archon",
-	});
-
-/** A stub Scryfall client over a fixed card list, recording every call. */
-function stubClient(cards = STUB_CARDS) {
-	const calls = [];
-	const shaped = (code, message) => {
-		const err = new Error(message);
-		err.gate = "G1";
-		err.code = code;
-		return err;
-	};
-	return {
-		calls,
-		async getCardByPrinting({ set, collectorNumber, lang = "en" }) {
-			calls.push(["printing", set, collectorNumber, lang]);
-			const hit = cards.find(
-				(c) =>
-					c.set === set &&
-					c.collector_number === collectorNumber &&
-					c.lang === lang,
-			);
-			if (!hit)
-				throw shaped(
-					"not_found",
-					`no Scryfall card for ${set} ${collectorNumber} (${lang})`,
-				);
-			return hit;
-		},
-		async searchPrintings(name) {
-			calls.push(["search", name]);
-			return cards.filter((c) => c.name === name);
-		},
-		async getCardById(id) {
-			calls.push(["id", id]);
-			const hit = cards.find((c) => c.id === id);
-			if (!hit) throw shaped("not_found", `no Scryfall card with id ${id}`);
-			return hit;
-		},
-	};
-}
+// Fixtures live in ./helpers.mjs, shared with tests/pending-cli.test.mjs.
 
 let dir;
 
@@ -196,26 +41,9 @@ afterEach(() => {
 	rmSync(dir, { recursive: true, force: true });
 });
 
-const seed = (cube, pending = []) => {
-	writeFileSync(join(dir, "cube.jsonl"), serializeLedger(cube));
-	writeFileSync(join(dir, "pending.jsonl"), serializeLedger(pending));
-	writeFileSync(join(dir, "sets.json"), JSON.stringify(sets, null, "\t"));
-};
+const seed = (cube, pending = []) => seedDir(dir, cube, pending);
 const readCube = () => readFileSync(join(dir, "cube.jsonl"), "utf8");
-
-async function run(argv, client, opts = {}) {
-	const stdout = [];
-	const stderr = [];
-	const code = await cubeMain({
-		argv,
-		ledgerDir: dir,
-		client,
-		...opts,
-		out: (s) => stdout.push(s),
-		err: (s) => stderr.push(s),
-	});
-	return { code, stdout: stdout.join(""), stderr: stderr.join("") };
-}
+const run = (argv, client, opts = {}) => runCli(dir, argv, client, opts);
 
 // ---------------------------------------------------------------------------
 // add
@@ -521,11 +349,7 @@ describe("cube remove", () => {
 
 	it("warns but proceeds when the id waits in pending.jsonl", async () => {
 		const client = stubClient();
-		const pending = cubeLine({
-			name: "Lightning Bolt",
-			scryfall_id: "id-bolt",
-			uncertain: true,
-		});
+		const pending = pendingLine();
 		seed([cubeLine()], [pending]);
 		const { code, stdout } = await run(["remove", "id-bolt", "--yes"], client);
 		expect(code).toBe(0);
@@ -702,10 +526,3 @@ describe("CLI wrapper", () => {
 		expect(stdout.trim()).toBe("1");
 	});
 });
-
-/** Sorted-key compact JSON, the ledger's line serialization. */
-function stableLine(line) {
-	const out = {};
-	for (const k of Object.keys(line).sort()) out[k] = line[k];
-	return JSON.stringify(out);
-}
