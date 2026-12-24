@@ -184,10 +184,10 @@ export function HistoryView(props: {
 						{(g) => (
 							<section aria-label={g.day}>
 								<p class={groupHeading}>{g.day}</p>
-								<ul class="mb-2 flex flex-col divide-y divide-border/60">
+								<ul class="mb-2 flex flex-col divide-y divide-border">
 									<For each={g.entries}>
 										{(e) => (
-											<li class="flex items-start justify-between gap-2 py-1.5 text-sm">
+											<li class="flex items-start justify-between gap-2 py-2 text-sm first:pt-1">
 												<div class="min-w-0">
 													<div class="flex flex-wrap items-center gap-1.5">
 														<span class="text-xs tabular-nums text-muted-foreground">
