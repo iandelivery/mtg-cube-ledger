@@ -179,7 +179,10 @@ export function HistoryView(props: {
 					</p>
 				}
 			>
-				<div class="min-h-0 flex-1 overflow-y-auto" data-scroll-root>
+				<div
+					class="min-h-0 flex-1 divide-y divide-border/60 overflow-y-auto"
+					data-scroll-root
+				>
 					<For each={groups()}>
 						{(g) => (
 							<section aria-label={g.day}>
