@@ -138,6 +138,15 @@ Format: `ledger(<action>): <Card Name> [<set> #<cn>][; <summary>]` with
 site renders these; the linter
 (`node scripts/lint-ledger-commits.mjs`) rejects malformed ones.
 
+**One commit per card.** Card-acting actions (`add`, `edit`, `remove`, and
+the `pending` lifecycle) touch exactly one card: the subject names it and
+the `Id:` trailer pins it. Changing ten cards means running ten commands
+and pasting ten messages — never fold several cards into one commit. Only
+the cardless bulk formats carry multiple cards, as one `Card:` trailer per
+card: `import` (mandatory `Count:`) and a wholesale `pending-reject`
+clearing several pending lines at once (mandatory `Reason:`). The History
+page renders every parsed card as a chip, collapsing past 8 into "+N more".
+
 **Ledger PRs must merge with merge or rebase, never squash** — a squash
 collapses the per-card commits into one PR-titled commit and destroys the
 record. CI and the history generator catch violations after the fact; the
