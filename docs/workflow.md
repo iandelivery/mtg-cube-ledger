@@ -215,6 +215,122 @@ Gate tag + human message + hint + non-zero exit. Exit codes: 1 resolution,
 2 validation, 3 lifecycle conflict, 4 network. File never written on any of
 them.
 
+## Change record — commit format, lint, and the history page
+
+Git history is the ledger's audit trail (DESIGN.md § Source of truth), but a
+trail nobody can filter or read outside git is wasted on this trio: two owners
+will never open a terminal. Three pieces make the record a first-class
+product: a parseable commit format, a linter that enforces it, and a history
+page on the deployed site.
+
+### Commit format
+
+Conventional-Commits compatible — same `type(scope): subject` grammar the
+repo already lints — with `ledger` as the type and the lifecycle action as
+the scope:
+
+```
+ledger(<action>): <Card Name> [<set> #<collector>][; <free summary>]
+
+<optional free-text body>
+
+<structured trailers>
+```
+
+Action enum (the scope): `add`, `edit`, `remove`, `pending-add`,
+`pending-edit`, `pending-verify`, `pending-reject`, `pending-install`,
+`update-sets`, `audit`, `import`.
+
+Examples:
+
+```
+ledger(pending-add): Cabal Ritual [tor 51]
+
+Id: 5403b49d-03a7-4cc3-af3c-df098c1c9c2e
+Owner: Ryan Ke
+
+ledger(pending-reject): Fblthp [mom 435]; not the printing we bought
+
+Id: <scryfall_id>
+Reason: wrong card, kept as trade stock
+
+ledger(pending-install): Cabal Ritual [tor 51]
+
+Id: 5403b49d-03a7-4cc3-af3c-df098c1c9c2e
+
+ledger(import): initial cube import
+
+Count: 539
+Card: Animate Dead [pd3 16]
+Card: Archon of Cruelty [mh2 75]
+...
+```
+
+Trailer grammar: `Key: value` lines at the end of the body. `Id:` names the
+card (mandatory on single-card actions), `Owner:` records the owning nickname
+when set or changed, `Reason:` is mandatory on `pending-reject` and optional
+elsewhere, `Count:`/`Card:` lines appear only in bulk (`import`) commits.
+Filterable dimensions fall out of the grammar: action from the scope, file
+from the diff itself, card from `Id:`, owner from `Owner:`, story from
+`Reason:` and the body.
+
+### The squash-merge conflict, resolved
+
+This repo lands PRs by squash merge — ten ledger commands on a branch would
+collapse into one PR-titled commit and the per-card record would be gone.
+Rule: **PRs that touch `ledger/` merge with merge or rebase, never squash.**
+The commits arrive individually; CI still gates the PR before the merge. A
+squash of a ledger PR is caught after the fact by the linter on `main`
+(unparseable ledger commit → red CI) and by the history generator, which
+hard-fails the build on any ledger commit it cannot parse — a broken record
+can never reach the page.
+
+### Linter
+
+`scripts/lint-ledger-commits.mjs` — zero-dependency, same stack rules. Two
+modes:
+
+- **Single message** (local hook): validates one commit message file —
+  type/scope in the enum, subject grammar `Name [set #cn]`, mandatory
+  trailers per action, enum values legal. Wired as a plain git hook via
+  `git config core.hooksPath .githooks` (no husky; one-line setup noted in
+  the README).
+- **Range** (CI): validates every commit that touches `ledger/*.jsonl` in
+  the pushed range — the backstop that also catches squash-merged ledger
+  PRs on `main`.
+
+Failure output names the rule and shows the offending line, same error
+discipline as the CLI gates.
+
+### History page
+
+- **Build**: `scripts/generate.mjs` grows a history step. It runs
+  `git log` over `ledger/*.jsonl` (CI checkout uses `fetch-depth: 0`),
+  parses each commit with the linter's grammar (shared parser module — the
+  linter and the generator cannot drift), and emits `src/data/history.json`:
+  `{ sha, date, action, cards: [{name, set, collector_number}], owner?,
+  reason?, summary }`. Bulk commits emit one grouped entry with `cards: []`
+  expanded per `Card:` line.
+- **UI**: third view mode — **History** — in the toolbar next to Grid and
+  Table. Reverse-chronological list; each row renders date, action badge,
+  card name (opens the existing detail drawer), `[set #cn]`, owner, and the
+  reason/summary text. Filters reuse the existing Select/FilterPopover
+  patterns: action, owner, free-text search across card names and summaries.
+  A count badge in the toolbar mirrors the Incoming pattern.
+- **Volume**: the 539-card import plus steady-state ops is a few hundred KB
+  of JSON — build-time imported like the rest of the payload, no runtime
+  fetch.
+
+This retires the DESIGN.md open item "build a rendered history view only if
+a real need appears" — the need is stated: two of three owners cannot use
+git, and pending rejects explicitly park their story in commit messages.
+
+### Sequencing
+
+The commit format applies from the first CLI commit. The linter lands with
+it (linting your own output is cheap). The history page lands once real
+ledger commits exist to render — order: CLI + linter, then the page.
+
 ## Test plan (vitest, matching the existing suite style)
 
 1. Serializer round-trip (exists, extends to pending).
@@ -241,3 +357,6 @@ them.
    (convenient, couples the CLI to git) vs developer commits manually
    (recommended at first: keeps the tool pure; add the flag once the
    workflow feels stable).
+5. **Ledger PR merge method** — merge or rebase, never squash (recommended:
+   required for any PR touching `ledger/`, enforced after the fact by the
+   commit linter on `main` and by the history generator's hard fail).

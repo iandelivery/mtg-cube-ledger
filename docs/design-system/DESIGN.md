@@ -332,8 +332,11 @@ docs/page-spec/            # page spec + Moxfield parity checklist
 
 - Confirm co-owners can reach `*.pages.dev` from their networks (Cloudflare is
   generally CN-reachable; verify with the actual people).
-- Upgrade history is visible via Git log (each swap is a one-line commit);
-  build a rendered history view only if a real need appears.
+- ~~Upgrade history is visible via Git log; build a rendered history view only
+  if a real need appears.~~ Need confirmed 2026-12-24: two of three owners
+  cannot use git. Designed in
+  [../workflow.md](../workflow.md) § Change record — commit format, linter,
+  and a History view mode on the page.
 
 ---
 
