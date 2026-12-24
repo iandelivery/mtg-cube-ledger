@@ -80,6 +80,20 @@ pending install <scryfall_id> [--force]
 pending list [--uncertain] [--owner O]
 ```
 
+Two properties of this surface worth pinning:
+
+- **`cube edit` is status-agnostic.** It works on authentic and proxy lines
+  alike — flipping a mis-recorded authentic to proxy
+  (`--status proxy --proxy-style faithful`) is the same command as correcting
+  a proxy's printing. The schema gate enforces the field combos in both
+  directions (style required on proxy lines, forbidden on authentic).
+- **`cube list` is the evolvable surface.** It is read-only and sits entirely
+  outside the write path — no gates, no serialization, no commit — so filters
+  and output shapes can change freely in the future without touching anything
+  that guards the ledger. `--format jsonl` is the stable machine contract
+  (one line per card, ledger schema); scripts and CI should consume that
+  format, leaving the human-facing table and flags free to reshape.
+
 Convenience keys: every command that takes a card key also accepts
 `<name>` and resolves it first; ambiguity fails with the candidate list.
 `scryfall_id` is always the unambiguous form for scripts and CI.
@@ -151,8 +165,10 @@ inserted in `(color_category, name)` order, one commit.
 **F. Proxy upgrade swap.** Covered by C — it is install's placeholder branch,
 not a separate command.
 
-**G. Cube correction.** A cube card's recorded printing turns out wrong:
-`cube edit <id> --set mh2 --collector 183 --lang en`. G1 + G2 re-resolve and
+**G. Cube correction.** A cube line turns out mis-recorded — wrong printing,
+wrong language, or even the wrong status (an "authentic" that is really a
+proxy): `cube edit <id> --set mh2 --collector 183 --lang en` or
+`cube edit <id> --status proxy --proxy-style faithful`. G1 + G2 re-resolve and
 re-derive; the old line is replaced; the story is the commit.
 
 **H. Removal.** `cube remove <id> --yes`. If the card has a pending upgrade
