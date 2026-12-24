@@ -17,7 +17,8 @@
 		"lint": "biome check .",
 		"format": "biome check --write .",
 		"test": "vitest run",
-		"test:watch": "vitest"
+		"test:watch": "vitest",
+		"cube": "node scripts/cube.mjs"
 	},
 	"dependencies": {
 		"@kobalte/core": "^2.1.1",
