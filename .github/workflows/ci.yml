@@ -14,9 +14,14 @@ jobs:
     name: Lint, type-check, test and build
     runs-on: ubuntu-latest
     steps:
+      # Full history: the audit step diffs the ledger against origin/main,
+      # and enrich.mjs refuses a shallow clone rather than audit a guess.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: ./.github/actions/setup
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: node scripts/enrich.mjs --changed --base-ref origin/main
       - run: pnpm build
